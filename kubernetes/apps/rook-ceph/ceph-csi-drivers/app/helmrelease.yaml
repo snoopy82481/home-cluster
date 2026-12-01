@@ -19,7 +19,9 @@ spec:
       namespace: rook-ceph
       driverSpecDefaults:
         imageSet:
-          name: rook-csi-operator-image-set-configmap
+          name: ceph-csi-pinned-images
+          # ! Set when moved over to the optiplex machines.
+          # name: rook-csi-operator-image-set-configmap
         log:
           rotation:
             enabled: false
