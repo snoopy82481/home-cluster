@@ -16,5 +16,4 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: searxng
-    namespace: flux-system
   targetNamespace: selfhosted

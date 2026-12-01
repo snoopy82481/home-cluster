@@ -17,5 +17,4 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: tautulli
-    namespace: flux-system
   targetNamespace: media

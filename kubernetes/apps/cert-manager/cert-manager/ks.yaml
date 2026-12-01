@@ -24,7 +24,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: cert-manager
-    namespace: flux-system
   targetNamespace: cert-manager
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
@@ -46,5 +45,4 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: cert-manager
-    namespace: flux-system
   targetNamespace: cert-manager

@@ -11,5 +11,4 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: it-tools
-    namespace: flux-system
   targetNamespace: selfhosted

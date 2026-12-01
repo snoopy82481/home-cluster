@@ -11,5 +11,4 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: tailscale-operator
-    namespace: flux-system
   targetNamespace: networking

@@ -11,5 +11,4 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: k8s-gateway
-    namespace: flux-system
   targetNamespace: networking

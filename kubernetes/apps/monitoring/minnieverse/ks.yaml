@@ -11,5 +11,4 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: minnieverse
-    namespace: flux-system
   targetNamespace: monitoring

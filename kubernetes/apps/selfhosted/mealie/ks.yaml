@@ -16,5 +16,4 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: mealie
-    namespace: flux-system
   targetNamespace: selfhosted
