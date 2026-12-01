@@ -5,10 +5,14 @@ kind: HelmRelease
 metadata:
   name: rook-ceph-cluster
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: rook-ceph-cluster
+    spec:
+      url: oci://ghcr.io/rook/rook-ceph-cluster
+      ref:
+        tag: 1.21.3
   interval: 1h
+  timeout: 10m
   values:
     toolbox:
       enabled: true
@@ -103,6 +107,15 @@ spec:
           - name: "kworker3"
             devices:
               - name: "/dev/sdb"
+          - name: "k8s-0"
+            devices:
+              - name: /dev/disk/by-id/nvme-SPCC_M.2_PCIe_SSD_AA230222NV01KG00927
+          - name: "k8s-1"
+            devices:
+              - name: /dev/disk/by-id/nvme-SPCC_M.2_PCIe_SSD_AA230222NV01KG00908
+          - name: "k8s-2"
+            devices:
+              - name: /dev/disk/by-id/nvme-SPCC_M.2_PCIe_SSD_AA230222NV01KG05678
 
     cephBlockPools:
       - name: ceph-blockpool

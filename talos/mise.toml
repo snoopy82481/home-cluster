@@ -23,8 +23,18 @@ run = '''
 schematic="$(mise run //talos:schematic-id "${usage_node:-}")"
 curl -fL --remove-on-error --retry 5 --retry-delay 5 --retry-all-errors --progress-bar \
     -o "talos-${usage_version}-${schematic:0:8}.iso" \
-    "https://factory.talos.dev/image/${schematic}/${usage_version}/metal-amd64-secureboot.iso"
+    "https://factory.talos.dev/image/${schematic}/${usage_version}/metal-amd64.iso"
 mise run //:log info "Downloaded Talos" version "$usage_version" schematic "$schematic"
+'''
+
+[tasks.gen-talosconfig]
+description = "Write a talosconfig from the Talos secrets bundle"
+run = '''
+secrets="$(mise run //talos:secrets)"
+talosctl gen config main https://k8s.internal:6443 --with-secrets /dev/stdin \
+    --output-types talosconfig --output "$TALOSCONFIG" --force <<<"$secrets"
+basename -s .yaml.j2 nodes/controlplane/*.yaml.j2 | xargs talosctl config endpoint
+basename -s .yaml.j2 nodes/*/*.yaml.j2 | xargs talosctl config node
 '''
 
 [tasks.reboot-node]
@@ -40,16 +50,17 @@ extends = "node"
 usage = 'arg "<node>" help="Node to render the config for"'
 run = '''
 schematic="$(mise run //talos:schematic-id "$usage_node")"
+secrets="$(mise run //talos:secrets)"
 role="controlplane"
 if [[ -f "nodes/workers/${usage_node}.yaml.j2" ]]; then
     role="workers"
 fi
-cluster="$(mise run //:template cluster.yaml.j2 -D "schematic=${schematic}")"
-role_patch="$(mise run //:template "${role}.yaml.j2")"
+cluster="$(mise run //:template cluster.yaml.j2 - -D "schematic=${schematic}" -D "node=${usage_node}" <<<"$secrets")"
+role_patch="$(mise run //:template "${role}.yaml.j2" - <<<"$secrets")"
 node_patch="$(mise run //:template "nodes/${role}/${usage_node}.yaml.j2")"
 talosctl machineconfig patch <(printf '%s\n' "$cluster") \
-    -p @<(printf '%s\n' "$role_patch") \
-    -p @<(printf '%s\n' "$node_patch")
+    -p @<(printf '%s\n' "$role_patch")
+    # -p @<(printf '%s\n' "$node_patch")
 '''
 
 [tasks.reset-node]
@@ -62,7 +73,7 @@ arg "[args]" var=#true help="Extra arguments for talosctl reset"
 confirm = { message = "Reset node {{ usage.node }}?", default = "no" }
 run = '''
 eval "args=(${usage_args:-})"
-talosctl -n "$usage_node" reset --system-labels-to-wipe STATE --system-labels-to-wipe EPHEMERAL --system-labels-to-wipe u-local-hostpath --graceful=false "${args[@]}"
+talosctl -n "$usage_node" reset --system-labels-to-wipe STATE --system-labels-to-wipe EPHEMERAL --graceful=false "${args[@]}"
 '''
 
 [tasks.shutdown-node]
@@ -97,29 +108,30 @@ arg "[args]" var=#true help="Extra arguments for talosctl upgrade"
 confirm = { message = "Upgrade node {{ usage.node }}?", default = "no" }
 run = '''
 eval "args=(${usage_args:-})"
-image="$(mise run //talos:machine-image "$usage_node")"
+image="$(mise run //talos:render-config "$usage_node" | yq -r -e 'select(.kind == "UnattendedInstallConfig") | .installer.image')"
 talosctl -n "$usage_node" upgrade -i "$image" -m powercycle --timeout=10m "${args[@]}"
 '''
 
-[tasks.schematic-file]
-hide = true
-usage = 'arg "[node]"'
+[tasks.validate]
+description = "Validate every node's config with a generated secrets bundle"
 run = '''
-file="schematic.yaml.j2"
-if [[ -n "${usage_node:-}" ]]; then
-    for f in nodes/*/"${usage_node}".schematic.yaml.j2; do
-        [[ -f "$f" ]] && file="$f"
-    done
-fi
-echo "$file"
+secrets="$(talosctl gen secrets -o -)"
+for node in nodes/*/*.yaml.j2; do
+    cluster="$(minijinja-cli cluster.yaml.j2 - -D schematic=validate -D "node=$(basename "$node" .yaml.j2)" <<<"$secrets")"
+    role_patch="$(minijinja-cli "$(basename "$(dirname "$node")").yaml.j2" - <<<"$secrets")"
+    node_patch="$(minijinja-cli "$node")"
+    talosctl machineconfig patch /dev/stdin -p "$role_patch" -p "$node_patch" <<<"$cluster" |
+        talosctl validate --strict --mode metal --config /dev/stdin
+done
 '''
 
 [tasks.schematic-id]
 hide = true
 usage = 'arg "[node]"'
 run = '''
-file="$(mise run //talos:schematic-file "${usage_node:-}")"
-schematic="$(mise run //:template "$file")"
+file="schematics/${usage_node:-}.yaml.j2"
+[[ -f "$file" ]] || file="schematic.yaml.j2"
+schematic="$(mise run //:template "$file" -D "node=${usage_node:-}")"
 printf '%s\n' "$schematic" | curl -fsSX POST --data-binary @- "https://factory.talos.dev/schematics" | jq -er '.id'
 '''
 
@@ -129,4 +141,11 @@ usage = 'arg "[node]"'
 run = '''
 schematic="$(mise run //talos:schematic-id "${usage_node:-}")"
 mise run //:template cluster.yaml.j2 -D "schematic=${schematic}" | yq -r -e 'select(.kind == "UnattendedInstallConfig") | .installer.image'
+'''
+
+[tasks.secrets]
+hide = true
+run = '''
+# doppler secrets download --no-file | jq -r '. | to_entries[] | select(.key | startswith("TALOS")) | .value' | jq -s add
+doppler secrets download --no-file --format yaml | yq .TALOS
 '''

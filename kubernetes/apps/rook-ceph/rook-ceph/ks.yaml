@@ -11,9 +11,8 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: rook-ceph
-    namespace: flux-system
-  wait: true
   targetNamespace: rook-ceph
+  wait: true
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
 apiVersion: kustomize.toolkit.fluxcd.io/v1
@@ -22,7 +21,6 @@ metadata:
   name: rook-ceph-cluster
 spec:
   dependsOn:
-    - name: ceph-csi-drivers
     - name: rook-ceph
   healthChecks:
     - apiVersion: helm.toolkit.fluxcd.io/v2
@@ -33,16 +31,23 @@ spec:
       kind: CephCluster
       namespace: rook-ceph
       name: rook-ceph
+    - apiVersion: ceph.rook.io/v1
+      kind: CephObjectStore
+      namespace: rook-ceph
+      name: ceph-objectstore
   healthCheckExprs:
     - apiVersion: ceph.rook.io/v1
       kind: CephCluster
       failed: status.ceph.health == 'HEALTH_ERR'
       current: status.ceph.health in ['HEALTH_OK', 'HEALTH_WARN']
+    - apiVersion: ceph.rook.io/v1
+      kind: CephObjectStore
+      failed: status.phase == 'Failure'
+      current: status.phase == 'Ready'
   interval: 1h
   path: ./kubernetes/apps/rook-ceph/rook-ceph/cluster
   prune: true
   sourceRef:
     kind: ExternalArtifact
     name: rook-ceph
-    namespace: flux-system
   targetNamespace: rook-ceph

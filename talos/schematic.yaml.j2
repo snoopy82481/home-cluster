@@ -1,6 +1,21 @@
 ---
+{% if "k8s" in node %}
+customization:
+  extraKernelArgs:
+    - initcall_blacklist=algif_aead_init # copy.fail fix
+    - intel_iommu=on # PCI Passthrough
+    - iommu=pt # PCI Passthrough
+  systemExtensions:
+    officialExtensions:
+      - siderolabs/drbd
+      - siderolabs/gvisor
+      - siderolabs/i915
+      - siderolabs/intel-ucode
+      - siderolabs/nfsrahead
+{%- else %}
 customization:
   systemExtensions:
     officialExtensions:
       - siderolabs/drbd
       - siderolabs/qemu-guest-agent
+{%- endif %}

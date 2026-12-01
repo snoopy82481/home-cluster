@@ -2,33 +2,42 @@
 version: v1alpha1
 machine:
   ca:
-    crt: {{ TALOS.certs.os.crt }}
+    crt: {{ certs.os.crt }}
   features:
     apidCheckExtKeyUsage: true
     diskQuotaSupport: true
     rbac: true
-  token: {{ TALOS.trustdinfo.token }}
   logging:
     destinations:
-      - endpoint: udp://127.0.0.1:12345/
+      - endpoint: tcp://10.43.0.60:6050/
         format: json_lines
-      - endpoint: tcp://127.0.0.1:5044/
-        format: json_lines
+        extraTags:
+          node: {{ node }}
+  token: {{ trustdinfo.token }}
 cluster:
-  token: {{ TALOS.secrets.bootstraptoken }}
+  token: {{ secrets.bootstraptoken }}
+---
+apiVersion: v1alpha1
+kind: HostnameConfig
+hostname: {{ node }}
+---
+apiVersion: v1alpha1
+kind: LinkAliasConfig
+name: net0
+selector:
+  match: link.driver == "e1000e" && mac(link.permanent_addr).startsWith("54:bf:64:")
 ---
 apiVersion: v1alpha1
 kind: BondConfig
 name: bond0
 links:
-  - ens18
+  - net0
 bondMode: active-backup
-mtu: 1500
+mtu: 9000
 ---
 apiVersion: v1alpha1
 kind: DHCPv4Config
 name: bond0
-clientIdentifier: mac
 ---
 # IOT
 apiVersion: v1alpha1
@@ -36,7 +45,7 @@ kind: VLANConfig
 name: bond0.30
 vlanID: 30
 parent: bond0
-mtu: 1500
+mtu: 9000
 ---
 # MGMT
 apiVersion: v1alpha1
@@ -44,7 +53,7 @@ kind: VLANConfig
 name: bond0.10
 vlanID: 10
 parent: bond0
-mtu: 1500
+mtu: 9000
 ---
 apiVersion: v1alpha1
 kind: ResolverConfig
@@ -52,8 +61,6 @@ hostDNS:
   enabled: true
   forwardKubeDNSToHost: true
   resolveMemberNames: true
-{# nameservers:
-  - address: 192.168.20.1 #}
 searchDomains:
   domains: []
 ---
@@ -64,35 +71,35 @@ endpoint: https://discovery.talos.dev/
 ---
 apiVersion: v1alpha1
 kind: DiscoveryIdentityConfig
-clusterID: {{ TALOS.cluster.id }}
-clusterSecret: {{ TALOS.cluster.secret }}
+clusterID: {{ cluster.id }}
+clusterSecret: {{ cluster.secret }}
 ---
 apiVersion: v1alpha1
 kind: UnattendedInstallConfig
 installer:
-  image: factory.talos.dev/installer-secureboot/{{ schematic }}:v1.14.7
+  image: factory.talos.dev/metal-installer/{{ schematic }}:v1.14.7
 provisioning:
   diskSelector:
-    match: disk.dev_path  == "/dev/sda"
+    match: disk.model  == "SPCC Solid State" && disk.transport == "sata"
   wipe: false
 ---
 apiVersion: v1alpha1
 kind: VolumeConfig
 name: EPHEMERAL
-encryption:
-  provider: luks2
-  keys:
-    - slot: 0
-      tpm: {}
+provisioning:
+  diskSelector:
+    match: system_disk
+  minSize: 100GiB
+  maxSize: 100GiB
 ---
 apiVersion: v1alpha1
-kind: VolumeConfig
-name: STATE
-encryption:
-  provider: luks2
-  keys:
-    - slot: 0
-      tpm: {}
+kind: RawVolumeConfig
+name: miroir-slow
+provisioning:
+  diskSelector:
+    match: system_disk
+  grow: true
+  minSize: 120GiB
 ---
 apiVersion: v1alpha1
 kind: FilesystemTrimConfig
@@ -117,10 +124,15 @@ kind: KernelModuleConfig
 name: drbd_transport_tcp
 ---
 apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: nbd
+---
+apiVersion: v1alpha1
 kind: TimeSyncConfig
-ptp:
-  devices:
-    - /dev/ptp0
+ntp:
+  useNTS: false
+  servers:
+    - 192.168.20.1
 ---
 apiVersion: v1alpha1
 kind: SysctlConfig
@@ -133,16 +145,25 @@ params:
   net.ipv4.neigh.default.gc_thresh1: "4096"
   net.ipv4.neigh.default.gc_thresh2: "8192"
   net.ipv4.neigh.default.gc_thresh3: "16384"
+  net.ipv4.ping_group_range: 0 2147483647
   net.ipv4.tcp_congestion_control: bbr
   net.ipv4.tcp_fastopen: "3"
   net.ipv4.tcp_mtu_probing: "1"
-  net.ipv4.tcp_rmem: 4096 87380 33554432
-  net.ipv4.tcp_window_scaling: "1"
-  net.ipv4.tcp_wmem: 4096 65536 33554432
-  sunrpc.tcp_max_slot_table_entries: "128"
-  sunrpc.tcp_slot_table_entries: "128"
+  net.ipv4.tcp_notsent_lowat: "131072"
+  net.ipv4.tcp_rmem: 4096 131072 67108864
+  net.ipv4.tcp_slow_start_after_idle: "0"
+  net.ipv4.tcp_wmem: 4096 65536 67108864
+  net/ipv6/conf/bond0.30/disable_ipv6: "1" # keep the host off IPv6 on the IoT segment
   user.max_user_namespaces: "11255"
-  vm.nr_hugepages: "1024"
+---
+apiVersion: v1alpha1
+kind: EtcFileConfig
+name: nfs.conf
+mode: 0o644
+contents: |
+  [nfsrahead]
+  nfs4=16384
+  default=128
 ---
 apiVersion: v1alpha1
 kind: EtcFileConfig
@@ -172,6 +193,7 @@ nodeIP:
   validSubnets:
     - 192.168.20.0/24
 labels:
+  node.kubernetes.io/gpu: "true"
   topology.kubernetes.io/region: main
 ---
 apiVersion: v1alpha1

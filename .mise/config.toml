@@ -13,7 +13,7 @@ postinstall = "lefthook install"
 # Shell completion runs this outside the task environment, from the caller's directory.
 [task_templates.node]
 usage = '''
-complete "node" run="find \"$(git rev-parse --show-toplevel)/talos/nodes/controlplane\" -name '*.yaml.j2' ! -name '*.schematic.yaml.j2' -exec basename {} .yaml.j2 \\; | sort"
+complete "node" run="basename -s .yaml.j2 \"$(git rev-parse --show-toplevel)\"/talos/nodes/*/*.yaml.j2"
 '''
 
 [tasks.log]
@@ -30,8 +30,7 @@ arg "[args]" var=#true help="Extra arguments for minijinja-cli"
 '''
 run = '''
 eval "args=(${usage_args:-})"
-doppler_context="$(doppler secrets download --project home-cluster --config prd_kubernetes --format json --no-file --no-fallback --no-check-version </dev/null | jq 'map_values(. as $value | try (fromjson | if type == "object" or type == "array" then . else $value end) catch $value)')"
-minijinja-cli --format json "$usage_file" <(printf '%s\n' "$doppler_context") "${args[@]}"
+minijinja-cli "$usage_file" "${args[@]}" | doppler secrets substitute /dev/stdin
 '''
 
 [task_config]

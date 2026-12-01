@@ -14,5 +14,4 @@ provisioning:
 apiVersion: v1alpha1
 kind: KubeAPIServerCAConfig
 acceptedCAs:
-  - |
-{{ TALOS.certs.k8s.crt | indent(6,true) }}
+  - !!binary {{ certs.k8s.crt }}

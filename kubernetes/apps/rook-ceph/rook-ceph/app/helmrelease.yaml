@@ -6,12 +6,17 @@ metadata:
   name: rook-ceph-operator
   namespace: rook-ceph
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: rook-ceph
+    spec:
+      url: oci://ghcr.io/rook/rook-ceph
+      ref:
+        tag: 1.21.3
   interval: 1h
+  timeout: 10m
   values:
     # Set due to host processor not able to support AVX2 instructions, which are required by the default Ceph build.
+    # ! Remove once migrated to new optiplex host with AVX2 support.
     csi:
       cephcsi:
         repository: quay.io/cephcsi/cephcsi
@@ -22,6 +27,8 @@ spec:
 
     monitoring:
       enabled: true
+
+    obcAllowAdditionalConfigFields: maxObjects,maxSize,bucketLifecycle,bucketMaxSize
 
     resources:
       requests:
