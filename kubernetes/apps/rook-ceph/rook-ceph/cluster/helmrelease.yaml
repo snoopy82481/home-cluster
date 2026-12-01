@@ -70,6 +70,20 @@ spec:
         connections:
           requireMsgr2: true
 
+      # Temp fix for migration from proxmox to bare-metal Talos nodes.  This will be removed in a future release.
+      placement:
+        mon:
+          nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              nodeSelectorTerms:
+                - matchExpressions:
+                    - key: kubernetes.io/hostname
+                      operator: In
+                      values:
+                        - k8s-0
+                        - k8s-1
+                        - k8s-2
+
       resources:
         osd:
           limits:

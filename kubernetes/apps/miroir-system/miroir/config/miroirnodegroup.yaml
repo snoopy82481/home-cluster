@@ -7,7 +7,7 @@ metadata:
 spec:
   nodeSelector:
     matchLabels:
-      topology.kubernetes.io/zone: "m"
+      node-role.kubernetes.io/control-plane: ""
   template:
     pools:
       - name: slow
