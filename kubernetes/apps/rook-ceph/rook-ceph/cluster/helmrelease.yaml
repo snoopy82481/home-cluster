@@ -12,7 +12,7 @@ spec:
       ref:
         tag: 1.21.3
   interval: 1h
-  timeout: 10m
+  timeout: 30m
   values:
     toolbox:
       enabled: true
