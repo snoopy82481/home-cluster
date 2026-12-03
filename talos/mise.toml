@@ -59,8 +59,8 @@ cluster="$(mise run //:template cluster.yaml.j2 - -D "schematic=${schematic}" -D
 role_patch="$(mise run //:template "${role}.yaml.j2" - <<<"$secrets")"
 node_patch="$(mise run //:template "nodes/${role}/${usage_node}.yaml.j2")"
 talosctl machineconfig patch <(printf '%s\n' "$cluster") \
-    -p @<(printf '%s\n' "$role_patch")
-    # -p @<(printf '%s\n' "$node_patch")
+    -p @<(printf '%s\n' "$role_patch") \
+    -p @<(printf '%s\n' "$node_patch")
 '''
 
 [tasks.reset-node]

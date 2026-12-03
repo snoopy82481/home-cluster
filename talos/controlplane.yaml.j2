@@ -18,18 +18,14 @@ cluster:
 apiVersion: v1alpha1
 kind: KubeAPIServerCAConfig
 issuingCA:
-  cert: |
-{{ certs.k8s.crt | indent(4, true) }}
-  key: |
-{{ certs.k8s.key | indent(4, true) }}
+  cert: !!binary {{ certs.k8s.crt }}
+  key: !!binary {{ certs.k8s.key }}
 ---
 apiVersion: v1alpha1
 kind: KubeAggregatorCAConfig
 issuingCA:
-  cert: |
-{{ certs.k8saggregator.crt | indent(4, true) }}
-  key: |
-{{ certs.k8saggregator.key | indent(4, true) }}
+  cert: !!binary {{ certs.k8saggregator.crt }}
+  key: !!binary {{ certs.k8saggregator.key }}
 ---
 apiVersion: v1alpha1
 kind: KubeNodeConfig
@@ -135,6 +131,5 @@ allowedKubernetesNamespaces:
 apiVersion: v1alpha1
 kind: KubeServiceAccountConfig
 issuer:
-  privateKey: |
-{{ serviceaccount.key | indent(4,true) }}
+  privateKey: !!binary {{ certs.k8sserviceaccount.key }}
   issuerURL: https://k8s.internal:6443
