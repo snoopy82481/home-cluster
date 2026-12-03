@@ -107,6 +107,8 @@ spec:
             keyType: aes256k
 
       storage:
+        # Uncomment after after migrating from proxmox to bare-metal Talos nodes.  This will be removed in a future release.
+        # devicePathFilter: /dev/disk/by-id/nvme-SPCC_M.2_PCIe_SSD_.*
         useAllNodes: false
         useAllDevices: false
         config:
@@ -115,15 +117,15 @@ spec:
           - name: "kworker1"
             devices:
               - name: "/dev/sdb"
-          - name: "kworker2"
-            devices:
-              - name: "/dev/sdb"
+          # - name: "kworker2"
+          #   devices:
+          #     - name: "/dev/sdb"
           - name: "kworker3"
             devices:
               - name: "/dev/sdb"
           - name: "k8s-0"
             devices:
-              - name: /dev/disk/by-id/nvme-SPCC_M.2_PCIe_SSD_AA230222NV01KG00927
+              - name: /dev/disk/by-id/nvme-SPCC_M.2_PCIe_SSD_A20251022N301KG02245
           - name: "k8s-1"
             devices:
               - name: /dev/disk/by-id/nvme-SPCC_M.2_PCIe_SSD_AA230222NV01KG00908
