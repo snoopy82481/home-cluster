@@ -120,9 +120,9 @@ spec:
           # - name: "kworker2"
           #   devices:
           #     - name: "/dev/sdb"
-          - name: "kworker3"
-            devices:
-              - name: "/dev/sdb"
+          # - name: "kworker3"
+          #   devices:
+          #     - name: "/dev/sdb"
           - name: "k8s-0"
             devices:
               - name: /dev/disk/by-id/nvme-SPCC_M.2_PCIe_SSD_A20251022N301KG02245
