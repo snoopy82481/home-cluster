@@ -114,9 +114,9 @@ spec:
         config:
           osdsPerDevice: "1"
         nodes:
-          - name: "kworker1"
-            devices:
-              - name: "/dev/sdb"
+          # - name: "kworker1"
+          #   devices:
+          #     - name: "/dev/sdb"
           # - name: "kworker2"
           #   devices:
           #     - name: "/dev/sdb"
