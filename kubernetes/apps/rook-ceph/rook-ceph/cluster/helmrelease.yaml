@@ -14,28 +14,6 @@ spec:
   interval: 1h
   timeout: 10m
   values:
-    toolbox:
-      enabled: true
-
-    monitoring:
-      enabled: true
-      createPrometheusRules: true
-
-    route:
-      dashboard:
-        annotations:
-          gethomepage.dev/enabled: "true"
-          gethomepage.dev/name: Rook Ceph Dashboard
-          gethomepage.dev/group: Storage
-          gethomepage.dev/description: "Rook Ceph Storage Dashboard"
-          gethomepage.dev/icon: rook.png
-          gethomepage.dev/app: rook-ceph-mgr
-        host:
-          name: rook.idahobealefamily.com
-        parentRefs:
-          - name: envoy-internal
-            namespace: networking
-
     cephClusterSpec:
       cephConfig:
         mon:
@@ -47,33 +25,20 @@ spec:
       csi:
         cephfs:
           kernelMountOptions: ms_mode=prefer-crc
-        readAffinity:
-          enabled: false
 
       dashboard:
-        enabled: true
         urlPrefix: /
         ssl: false
         prometheusEndpoint: http://prometheus-operated.monitoring.svc.cluster.local:9090
 
-      mgr:
-        modules:
-          - name: pg_autoscaler
-            enabled: true
-
-      network:
-        connections:
-          requireMsgr2: true
-
       resources:
         osd:
           limits:
-            memory: 8Gi
+            memory: 8Gi # Required for bootstrap
 
       security:
         cephx:
-          allowedCiphers:
-            - aes256k
+          allowedCiphers: [aes256k]
           daemon:
             keyRotationPolicy: KeyGeneration
             keyGeneration: 2
@@ -90,6 +55,27 @@ spec:
       storage:
         devicePathFilter: /dev/disk/by-id/nvme-SPCC_M.2_PCIe_SSD_.*
         useAllDevices: false
+
+    monitoring:
+      enabled: true
+      createPrometheusRules: true
+
+    toolbox:
+      enabled: true
+
+    route:
+      dashboard:
+        annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/name: Rook Ceph Dashboard
+          gethomepage.dev/group: Storage
+          gethomepage.dev/description: "Rook Ceph Storage Dashboard"
+          gethomepage.dev/icon: rook.png
+          gethomepage.dev/app: rook-ceph-mgr
+        host:
+          name: rook.idahobealefamily.com
+        parentRefs:
+          - name: envoy-internal
 
     cephBlockPools:
       - name: ceph-blockpool

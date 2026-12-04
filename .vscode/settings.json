@@ -154,8 +154,11 @@
   "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
   "sops.defaults.ageKeyFile": "age.key",
   "vs-kubernetes": {
-    "vs-kubernetes.knownKubeconfigs": ["./kubeconfig"],
-    "vs-kubernetes.kubeconfig": "./kubeconfig"
+    "vs-kubernetes.knownKubeconfigs": [
+      "./kubeconfig",
+      "/Users/stephenbeale/Documents/Development/home_cluster/kubeconfig"
+    ],
+    "vs-kubernetes.kubeconfig": "/Users/stephenbeale/Documents/Development/home_cluster/kubeconfig"
   },
   "yaml.schemaStore.enable": true,
   "yaml.schemas": {

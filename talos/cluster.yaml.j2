@@ -33,7 +33,7 @@ name: bond0
 links:
   - net0
 bondMode: active-backup
-mtu: 9000
+mtu: 1500
 ---
 apiVersion: v1alpha1
 kind: DHCPv4Config
@@ -45,7 +45,7 @@ kind: VLANConfig
 name: bond0.30
 vlanID: 30
 parent: bond0
-mtu: 9000
+mtu: 1500
 ---
 # MGMT
 apiVersion: v1alpha1
@@ -53,7 +53,7 @@ kind: VLANConfig
 name: bond0.10
 vlanID: 10
 parent: bond0
-mtu: 9000
+mtu: 1500
 ---
 apiVersion: v1alpha1
 kind: ResolverConfig

@@ -8,6 +8,24 @@ spec:
   components:
     - ../../../../components/valkey
   interval: 1h
+  patches:
+    - target:
+        kind: HelmRelease
+        name: .*-valkey
+      patch: |
+        - op: add
+          path: /spec/values/controllers/valkey/pod/affinity
+          value:
+            nodeAffinity:
+              preferredDuringSchedulingIgnoredDuringExecution:
+                - preference:
+                    matchExpressions:
+                      - key: kubernetes.io/hostname
+                        operator: In
+                        values:
+                          - k8s-0
+                          - k8s-2
+                  weight: 100
   path: ./kubernetes/apps/selfhosted/searxng/app
   postBuild:
     substitute:

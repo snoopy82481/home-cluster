@@ -11,6 +11,8 @@ spec:
       url: oci://ghcr.io/home-operations/charts-mirror/ceph-csi-drivers
       ref:
         tag: 1.1.0
+  driftDetection:
+    mode: enabled
   interval: 1h
   values:
     # Rook-compatible values, see
