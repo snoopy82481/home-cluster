@@ -1,0 +1,14 @@
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaimTemplate
+metadata:
+  name: ${APP}-gpu
+spec:
+  spec:
+    devices:
+      requests:
+        - name: gpu
+          exactly:
+            deviceClassName: gpu.intel.com
+            # The Intel driver gives a device to one normal claim, so admin access lets apps share each iGPU
+            adminAccess: true
