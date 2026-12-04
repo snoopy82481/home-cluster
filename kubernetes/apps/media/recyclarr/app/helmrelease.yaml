@@ -1,103 +1,59 @@
 ---
-# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: recyclarr
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: recyclarr
+    spec:
+      url: oci://ghcr.io/recyclarr/charts-dev/recyclarr
+      ref:
+        tag: 0.0.0-master
   interval: 1h
   values:
-    defaultPodOptions:
-      securityContext:
-        fsGroup: 1000
-        fsGroupChangePolicy: OnRootMismatch
-        runAsGroup: 1000
-        runAsNonRoot: true
-        runAsUser: 1000
+    image:
+      repository: ghcr.io/recyclarr/recyclarr
+      tag: 9.0.0@sha256:4973d11b18b5ef09fb226f4161eecb16434ff7e6b43c56d50fceb52fb22c66c7
 
-    controllers:
-      recyclarr:
-        annotations:
-          reloader.stakater.com/auto: "true"
+    controller:
+      kind: StatefulSet
 
-        containers:
-          recyclarr:
-            image:
-              repository: ghcr.io/recyclarr/recyclarr
-              tag: 8.8.1@sha256:3e9c41b9ec29bbf65fe846864058730d321a21f7695d8c0d9437b73e34d50ad9
+    apiKey:
+      existingSecret: recyclarr-secret
+      existingSecretKey: RECYCLARR_API_KEY
 
-            env:
-              RECYCLARR_DATA_DIR: /tmp
+    configs:
+      existingConfigMap: recyclarr-configmap
 
-              TZ: America/Boise
-            envFrom:
-              - secretRef:
-                  name: "{{ .Release.Name }}-secret"
-
-            resources:
-              requests:
-                cpu: 5m
-                memory: 36M
-              limits:
-                memory: 128M
-
-            securityContext:
-              allowPrivilegeEscalation: false
-              capabilities:
-                drop:
-                  - "ALL"
-
-              readOnlyRootFilesystem: true
-
-    externalSecrets:
-      recyclarr:
-        dataFrom:
-          - extract:
-              key: RADARR
-          - extract:
-              key: SONARR
-        refreshInterval: 12h
-        secretStoreRef:
-          kind: ClusterSecretStore
-          name: doppler
-        target:
-          creationPolicy: Owner
-          deletionPolicy: Delete
+    envFrom:
+      - secretRef:
           name: recyclarr-secret
 
     persistence:
-      config:
-        existingClaim: "{{ .Release.Name }}"
+      state:
+        storageClass: ceph-block
+        dataSourceRef:
+          apiGroup: kopiur.home-operations.com
+          kind: Restore
+          name: recyclarr
 
-      recyclarr-configs:
-        type: configMap
-        name: recyclarr-configs
-        globalMounts:
-          - path: /config/configs/sonarr-config.yaml
-            subPath: sonarr-config.yaml
+    deploymentAnnotations:
+      secret.reloader.stakater.com/auto: "true"
 
-          - path: /config/configs/sonarr-anime-config.yaml
-            subPath: sonarr-anime-config.yaml
+    grafanaDashboard:
+      enabled: true
+      grafanaOperator:
+        enabled: true
+        matchLabels:
+          dashboards: grafana
 
-          - path: /config/configs/sonarr-uhd-config.yaml
-            subPath: sonarr-uhd-config.yaml
+    serviceMonitor:
+      enabled: true
 
-          - path: /config/configs/radarr-config.yaml
-            subPath: radarr-config.yaml
-
-          - path: /config/configs/radarr-anime-config.yaml
-            subPath: radarr-anime-config.yaml
-
-          - path: /config/configs/radarr-uhd-config.yaml
-            subPath: radarr-uhd-config.yaml
-
-      tmp:
-        type: emptyDir
-
-    service:
-      recyclarr:
-        enabled: false
-        controller: recyclarr
+    resources:
+      requests:
+        cpu: 10m
+      limits:
+        memory: 512Mi

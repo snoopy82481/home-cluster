@@ -3,20 +3,13 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  - ./externalsecret.yaml
   - ./helmrelease.yaml
-  - ./ocirepository.yaml
 
 configMapGenerator:
-  - name: recyclarr-configs
+  - name: recyclarr-configmap
     files:
-      - ./resources/sonarr-config.yaml
-      - ./resources/sonarr-anime-config.yaml
-      - ./resources/sonarr-uhd-config.yaml
-      - ./resources/radarr-config.yaml
-      - ./resources/radarr-anime-config.yaml
-      - ./resources/radarr-uhd-config.yaml
+      - recyclarr.yml=./resources/recyclarr.yml
 
 generatorOptions:
   disableNameSuffixHash: true
-  annotations:
-    kustomize.toolkit.fluxcd.io/substitute: disabled

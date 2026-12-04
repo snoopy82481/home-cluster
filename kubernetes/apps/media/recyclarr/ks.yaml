@@ -6,13 +6,13 @@ metadata:
   name: recyclarr
 spec:
   components:
-    - ../../../../components/kopiur/backup
+    - ../../../../components/kopiur/statefulset
   interval: 1h
   path: ./kubernetes/apps/media/recyclarr/app
   postBuild:
     substitute:
       APP: recyclarr
-      KOPIUR_CAPACITY: 512Mi
+      KOPIUR_CLAIM: state
   prune: true
   sourceRef:
     kind: ExternalArtifact
