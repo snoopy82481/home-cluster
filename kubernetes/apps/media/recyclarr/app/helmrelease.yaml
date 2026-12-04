@@ -8,9 +8,9 @@ spec:
   chart:
     kind: OCIRepository
     spec:
-      url: oci://ghcr.io/recyclarr/charts/recyclarr
+      url: oci://ghcr.io/recyclarr/charts-dev/recyclarr
       ref:
-        tag: 9.0.0
+        tag: 0.0.0-master
   interval: 1h
   values:
     image:
