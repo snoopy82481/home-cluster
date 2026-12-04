@@ -84,6 +84,8 @@ radarr:
       add:
         - trash_id: d9cc9a504e5ede6294c8b973aad4f028 # [Streaming Services] General
         - trash_id: f993ad37540147e4d00e66503545d81b # [Streaming Services] Anime
+          assign_scores_to:
+            - name: Remux|Bluray|IMAX-E|2160p - Anime
 
     custom_formats:
       - trash_ids:
@@ -194,4 +196,6 @@ sonarr:
     custom_format_groups:
       add:
         - trash_id: e9a1944a254e6f8a9da63083f7ae15cb # [Audio] Audio Formats
+          assign_scores_to:
+            - name: WEB-2160p
         - trash_id: abe720fab2d27682adc2a735136cec02 # [Streaming Services] General
