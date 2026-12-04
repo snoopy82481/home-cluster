@@ -3,8 +3,7 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: rook-ceph-operator
-  namespace: rook-ceph
+  name: rook-ceph
 spec:
   chart:
     kind: OCIRepository
@@ -13,15 +12,7 @@ spec:
       ref:
         tag: 1.21.3
   interval: 1h
-  timeout: 10m
   values:
-    # Set due to host processor not able to support AVX2 instructions, which are required by the default Ceph build.
-    # ! Remove once migrated to new optiplex host with AVX2 support.
-    csi:
-      cephcsi:
-        repository: quay.io/cephcsi/cephcsi
-        tag: v3.17.1
-
     image:
       repository: ghcr.io/rook/ceph
 
@@ -32,6 +23,5 @@ spec:
 
     resources:
       requests:
-        memory: 128Mi # unchangable
         cpu: 100m # unchangable
-      limits: {}
+        memory: 128Mi # unchangable

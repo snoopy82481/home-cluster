@@ -12,7 +12,7 @@ spec:
       ref:
         tag: 1.21.3
   interval: 1h
-  timeout: 30m
+  timeout: 10m
   values:
     toolbox:
       enabled: true
@@ -32,8 +32,6 @@ spec:
           gethomepage.dev/app: rook-ceph-mgr
         host:
           name: rook.idahobealefamily.com
-          path: /
-          pathType: PathPrefix
         parentRefs:
           - name: envoy-internal
             namespace: networking
@@ -45,9 +43,6 @@ spec:
 
       cleanupPolicy:
         wipeDevicesFromOtherClusters: true
-
-      crashCollector:
-        disable: false
 
       csi:
         cephfs:
@@ -69,20 +64,6 @@ spec:
       network:
         connections:
           requireMsgr2: true
-
-      # Temp fix for migration from proxmox to bare-metal Talos nodes.  This will be removed in a future release.
-      placement:
-        mon:
-          nodeAffinity:
-            requiredDuringSchedulingIgnoredDuringExecution:
-              nodeSelectorTerms:
-                - matchExpressions:
-                    - key: kubernetes.io/hostname
-                      operator: In
-                      values:
-                        - k8s-0
-                        - k8s-1
-                        - k8s-2
 
       resources:
         osd:
@@ -107,31 +88,8 @@ spec:
             keyType: aes256k
 
       storage:
-        # Uncomment after after migrating from proxmox to bare-metal Talos nodes.  This will be removed in a future release.
-        # devicePathFilter: /dev/disk/by-id/nvme-SPCC_M.2_PCIe_SSD_.*
-        useAllNodes: false
+        devicePathFilter: /dev/disk/by-id/nvme-SPCC_M.2_PCIe_SSD_.*
         useAllDevices: false
-        config:
-          osdsPerDevice: "1"
-        nodes:
-          # - name: "kworker1"
-          #   devices:
-          #     - name: "/dev/sdb"
-          # - name: "kworker2"
-          #   devices:
-          #     - name: "/dev/sdb"
-          # - name: "kworker3"
-          #   devices:
-          #     - name: "/dev/sdb"
-          - name: "k8s-0"
-            devices:
-              - name: /dev/disk/by-id/nvme-SPCC_M.2_PCIe_SSD_A20251022N301KG02245
-          - name: "k8s-1"
-            devices:
-              - name: /dev/disk/by-id/nvme-SPCC_M.2_PCIe_SSD_AA230222NV01KG00908
-          - name: "k8s-2"
-            devices:
-              - name: /dev/disk/by-id/nvme-SPCC_M.2_PCIe_SSD_AA230222NV01KG05678
 
     cephBlockPools:
       - name: ceph-blockpool
@@ -142,7 +100,6 @@ spec:
         storageClass:
           enabled: true
           name: ceph-block
-          allowVolumeExpansion: true
           isDefault: true
           mountOptions:
             - discard
@@ -159,13 +116,10 @@ spec:
             csi.storage.k8s.io/provisioner-secret-namespace: "{{ .Release.Namespace }}"
             imageFeatures: deep-flatten,exclusive-lock,fast-diff,layering,object-map
             imageFormat: "2"
-          reclaimPolicy: Delete
-          volumeBindingMode: Immediate
 
     cephBlockPoolsVolumeSnapshotClass:
       enabled: true
       name: csi-ceph-blockpool
-      deletionPolicy: Delete
       isDefault: true
 
     cephFileSystems:
@@ -201,8 +155,6 @@ spec:
         storageClass:
           enabled: true
           name: ceph-filesystem
-          allowVolumeExpansion: true
-          isDefault: false
           parameters:
             csi.storage.k8s.io/controller-expand-secret-name: rook-csi-cephfs-provisioner
             csi.storage.k8s.io/controller-expand-secret-namespace: "{{ .Release.Namespace }}"
@@ -212,14 +164,10 @@ spec:
             csi.storage.k8s.io/node-stage-secret-namespace: "{{ .Release.Namespace }}"
             csi.storage.k8s.io/provisioner-secret-name: rook-csi-cephfs-provisioner
             csi.storage.k8s.io/provisioner-secret-namespace: "{{ .Release.Namespace }}"
-          pool: data0
-          reclaimPolicy: Delete
-          volumeBindingMode: Immediate
 
     cephFileSystemVolumeSnapshotClass:
       enabled: true
       name: csi-ceph-filesystem
-      deletionPolicy: Delete
       isDefault: false
 
     cephObjectStores:
