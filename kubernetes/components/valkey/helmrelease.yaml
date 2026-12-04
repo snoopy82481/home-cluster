@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: ${APP}-valkey
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: ${APP}-valkey
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.3.0
   interval: 30m
   values:
     controllers:
@@ -56,21 +59,18 @@ spec:
                       - -ec
                       - 'test "$(valkey-cli -h 127.0.0.1 ping)" = PONG'
                   failureThreshold: 60
-                  periodSeconds: 5
                   timeoutSeconds: 2
               liveness:
                 enabled: true
                 custom: true
                 spec:
                   exec: *ping
-                  periodSeconds: 10
                   timeoutSeconds: 2
               readiness:
                 enabled: true
                 custom: true
                 spec:
                   exec: *ping
-                  periodSeconds: 5
                   timeoutSeconds: 2
             resources:
               requests:

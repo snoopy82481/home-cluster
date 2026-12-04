@@ -6,6 +6,5 @@ resources:
   - ./certificate.yaml
   - ./envoy.yaml
   - ./helmrelease.yaml
-  - ./ocirepository.yaml
   - ./monitoring.yaml
   - ./grafanadashboard.yaml

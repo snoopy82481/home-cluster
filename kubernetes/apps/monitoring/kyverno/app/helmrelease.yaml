@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: kyverno
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: kyverno
+    spec:
+      url: oci://ghcr.io/kyverno/charts/kyverno
+      ref:
+        tag: 3.10.0
   interval: 1h
   values:
     features:

@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: searxng
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: searxng
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.3.0
   interval: 1h
   values:
     controllers:
@@ -49,8 +52,6 @@ spec:
                   httpGet:
                     path: /stats
                     port: *port
-                  initialDelaySeconds: 0
-                  periodSeconds: 10
                   timeoutSeconds: 1
                   failureThreshold: 3
 

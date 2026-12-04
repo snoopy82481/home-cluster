@@ -97,7 +97,7 @@ Renovate opens pull requests for dependency updates. Once a change is reviewed a
 Sonarr provides an example of how Flux deploys an application into the `media` namespace.
 The [namespace configuration](kubernetes/apps/media/kustomization.yaml) includes Sonarr's [Flux Kustomization](kubernetes/apps/media/sonarr/ks.yaml),
 which reconciles the application manifests and adds the shared Kopiur backup component.
-The [HelmRelease](kubernetes/apps/media/sonarr/app/helmrelease.yaml) references Sonarr's [OCIRepository](kubernetes/apps/media/sonarr/app/ocirepository.yaml) for the app-template chart.
+The [HelmRelease](kubernetes/apps/media/sonarr/app/helmrelease.yaml) defines the app-template chart source inline.
 
 ```mermaid
 flowchart TD
@@ -106,9 +106,8 @@ flowchart TD
 
     subgraph media["Namespace: media"]
         sonarrKS["Flux Kustomization: sonarr"] -->|Creates| sonarrHR["HelmRelease: sonarr"]
-        sonarrKS -->|Creates| sonarrOCI["OCIRepository: sonarr"]
         sonarrKS -->|Includes| backup["Kopiur backup resources"]
-        sonarrHR -->|References chart from| sonarrOCI
+        sonarrHR -->|Manages| sonarrOCI["OCIRepository for the app-template chart"]
         sonarrHR -->|Deploys| workload["Sonarr workload and supporting resources"]
     end
 ```

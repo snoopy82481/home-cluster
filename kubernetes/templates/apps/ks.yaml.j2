@@ -9,6 +9,7 @@ spec:
   {% if storage %}
   components:
     - ../../../../components/kopiur/backup
+    - ../../../../components/zeroscaler
   {% endif %}
   interval: 1h
   path: {{ ["./kubernetes/apps", namespace, app_name, "app"] | join("/") }}

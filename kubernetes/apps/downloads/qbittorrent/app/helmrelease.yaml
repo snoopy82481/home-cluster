@@ -1,13 +1,16 @@
 ---
-# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: qbittorrent
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: qbittorrent
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.3.0
   interval: 1h
   values:
     defaultPodOptions:
@@ -76,19 +79,15 @@ spec:
                   failureThreshold: 10
                   httpGet:
                     port: 9999
-                  periodSeconds: 30
                   timeoutSeconds: 10
               startup:
                 enabled: true
                 custom: true
                 spec:
                   failureThreshold: 30
-
                   httpGet:
                     path: /
                     port: 9999
-                  initialDelaySeconds: 10
-                  periodSeconds: 10
 
             resources:
               requests:
@@ -106,7 +105,6 @@ spec:
               capabilities:
                 add:
                   - NET_ADMIN
-
               readOnlyRootFilesystem: false
               runAsGroup: 0
               runAsNonRoot: false
@@ -125,7 +123,6 @@ spec:
               QBT__BitTorrent__Session__InterfaceAddress: "0.0.0.0"
               QBT__BitTorrent__Session__InterfaceName: wg0
               QBT__Preferences__WebUI__AlternativeUIEnabled: true
-
               QBT__Preferences__WebUI__AuthSubnetWhitelist: |-
                 192.168.0.0/24, 192.168.20.0/24, 10.43.0.0/16, 10.42.0.0/16
               QBT__Preferences__WebUI__AuthSubnetWhitelistEnabled: true
@@ -139,7 +136,6 @@ spec:
                 enabled: true
                 spec:
                   failureThreshold: 5
-                  periodSeconds: 30
                   timeoutSeconds: 5
               readiness:
                 enabled: true
@@ -149,13 +145,11 @@ spec:
                   httpGet:
                     path: /api/v2/app/version
                     port: *port
-                  periodSeconds: 10
                   timeoutSeconds: 5
               startup:
                 enabled: true
                 spec:
                   failureThreshold: 30
-                  periodSeconds: 10
 
             resources:
               requests:
@@ -169,7 +163,6 @@ spec:
               capabilities:
                 drop:
                   - ALL
-
               readOnlyRootFilesystem: true
               runAsNonRoot: true
 

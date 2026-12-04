@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: tailscale-operator
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: tailscale-operator
+    spec:
+      url: oci://ghcr.io/home-operations/charts-mirror/tailscale-operator
+      ref:
+        tag: 1.106.4
   interval: 1h
   values:
     fullnameOverride: tailscale-operator

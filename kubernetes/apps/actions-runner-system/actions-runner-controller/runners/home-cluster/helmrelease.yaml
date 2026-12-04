@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: &name home-cluster-runner
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: *name
+    spec:
+      url: oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set
+      ref:
+        tag: 0.15.1
   interval: 1h
   values:
     githubConfigUrl: https://github.com/snoopy82481/home-cluster

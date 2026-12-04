@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: mealie
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: mealie
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.3.0
   interval: 1h
   values:
     defaultPodOptions:
@@ -70,7 +73,6 @@ spec:
                   httpGet:
                     path: /api/app/about
                     port: 9000
-                  periodSeconds: 10
                   timeoutSeconds: 5
               readiness: *probes
               startup:
@@ -81,7 +83,6 @@ spec:
                   httpGet:
                     path: /api/app/about
                     port: 9000
-                  periodSeconds: 5
                   timeoutSeconds: 5
 
             resources:
