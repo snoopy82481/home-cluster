@@ -6,14 +6,12 @@ metadata:
   name: seerr
 spec:
   components:
-    - ../../../../components/kopiur/backup
-    - ../../../../components/zeroscaler
+    - ../../../../components/kopiur/statefulset
   interval: 1h
   path: ./kubernetes/apps/media/seerr/app
   postBuild:
     substitute:
       APP: seerr
-      KOPIUR_CAPACITY: 5Gi
   prune: true
   sourceRef:
     kind: ExternalArtifact

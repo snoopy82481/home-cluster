@@ -6,14 +6,13 @@ metadata:
   name: radarruhd
 spec:
   components:
-    - ../../../../components/kopiur/backup
+    - ../../../../components/kopiur/statefulset
     - ../../../../components/zeroscaler
   interval: 1h
   path: ./kubernetes/apps/media/radarruhd/app
   postBuild:
     substitute:
       APP: radarruhd
-      KOPIUR_CAPACITY: 2Gi
   prune: true
   sourceRef:
     kind: ExternalArtifact

@@ -23,6 +23,7 @@ spec:
 
     controllers:
       radarr:
+        type: statefulset
         annotations:
           reloader.stakater.com/auto: "true"
 
@@ -52,17 +53,20 @@ spec:
               liveness:
                 enabled: true
                 spec:
-                  failureThreshold: 5
+                  periodSeconds: 30
                   timeoutSeconds: 5
+                  failureThreshold: 5
+
               readiness:
                 enabled: true
                 custom: true
                 spec:
-                  failureThreshold: 5
                   httpGet:
                     path: /ping
                     port: *port
                   timeoutSeconds: 5
+                  failureThreshold: 5
+
               startup:
                 enabled: true
                 spec:
@@ -80,8 +84,19 @@ spec:
               capabilities:
                 drop:
                   - "ALL"
-
               readOnlyRootFilesystem: true
+
+        statefulset:
+          podManagementPolicy: Parallel
+          volumeClaimTemplates:
+            - name: config
+              accessMode: ReadWriteOnce
+              size: 5Gi
+              storageClass: ceph-block
+              dataSourceRef:
+                apiGroup: kopiur.home-operations.com
+                kind: Restore
+                name: "{{ .Release.Name }}"
 
     externalSecrets:
       radarr:
@@ -103,16 +118,6 @@ spec:
             engineVersion: v2
 
     persistence:
-      backup:
-        type: nfs
-        path: /mnt/storage0/backup
-        server: truenas.internal
-        globalMounts:
-          - path: /backup
-            subPath: "{{ .Release.Name }}"
-      config:
-        existingClaim: "{{ .Release.Name }}"
-
       media:
         type: nfs
         path: /mnt/storage1/data
@@ -120,18 +125,13 @@ spec:
         globalMounts:
           - path: /media
 
-      tmpfs:
+      tmp:
         type: emptyDir
-        globalMounts:
-          - path: /tmp
-            subPath: tmp
 
     route:
       radarr:
-        enabled: true
         hostnames:
           - "{{ .Release.Name }}.idahobealefamily.com"
-
         parentRefs:
           - name: envoy-internal
             namespace: networking

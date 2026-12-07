@@ -23,6 +23,7 @@ spec:
 
     controllers:
       tautulli:
+        type: statefulset
         annotations:
           reloader.stakater.com/auto: "true"
 
@@ -42,16 +43,27 @@ spec:
                   name: "{{ .Release.Name }}-secret"
 
             probes:
-              liveness: &probes
-                enabled: false
+              liveness:
+                enabled: true
+                spec:
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+
+              readiness:
+                enabled: true
                 custom: true
                 spec:
-                  failureThreshold: 3
                   httpGet:
                     path: /status
                     port: *port
-                  timeoutSeconds: 1
-              readiness: *probes
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
 
             resources:
               requests:
@@ -66,6 +78,18 @@ spec:
                   - "ALL"
               readOnlyRootFilesystem: true
 
+        statefulset:
+          podManagementPolicy: Parallel
+          volumeClaimTemplates:
+            - name: config
+              accessMode: ReadWriteOnce
+              size: 2Gi
+              storageClass: ceph-block
+              dataSourceRef:
+                apiGroup: kopiur.home-operations.com
+                kind: Restore
+                name: "{{ .Release.Name }}"
+
     externalSecrets:
       tautulli:
         enabled: true
@@ -78,40 +102,19 @@ spec:
           kind: ClusterSecretStore
           name: doppler
         target:
-          creationPolicy: Owner
-          deletionPolicy: Delete
           name: tautulli-secret
-          template:
-            data:
-              TAUTULLI_API_KEY: "{{ .TAUTULLI_API_KEY }}"
-            engineVersion: v2
 
     persistence:
-      config:
-        existingClaim: "{{ .Release.Name }}"
-
-      tmpfs:
+      tmp:
         type: emptyDir
-        advancedMounts:
-          tautulli:
-            tautulli:
-              - path: /config/logs
-                subPath: logs
-              - path: /tmp
-                subPath: tmp
 
     route:
       tautulli:
-        enabled: true
         hostnames:
           - "{{ .Release.Name }}.idahobealefamily.com"
         parentRefs:
           - name: envoy-external
             namespace: networking
-        rules:
-          - backendRefs:
-              - identifier: tautulli
-                port: *port
 
     service:
       tautulli:

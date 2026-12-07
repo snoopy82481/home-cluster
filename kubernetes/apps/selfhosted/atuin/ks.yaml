@@ -6,14 +6,13 @@ metadata:
   name: atuin
 spec:
   components:
-    - ../../../../components/kopiur/backup
+    - ../../../../components/kopiur/statefulset
     - ../../../../components/zeroscaler
   interval: 1h
   path: ./kubernetes/apps/selfhosted/atuin/app
   postBuild:
     substitute:
       APP: atuin
-      KOPIUR_CAPACITY: 512Mi
   prune: true
   sourceRef:
     kind: ExternalArtifact

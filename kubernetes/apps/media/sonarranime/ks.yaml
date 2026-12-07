@@ -13,7 +13,6 @@ spec:
   postBuild:
     substitute:
       APP: sonarranime
-      KOPIUR_CAPACITY: 2Gi
   prune: true
   sourceRef:
     kind: ExternalArtifact

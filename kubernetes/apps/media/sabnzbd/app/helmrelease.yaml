@@ -23,6 +23,7 @@ spec:
 
     controllers:
       sabnzbd:
+        type: statefulset
         annotations:
           reloader.stakater.com/auto: "true"
 
@@ -39,24 +40,35 @@ spec:
                 sabnzbd.media.svc.cluster,
                 sabnzbd.media.svc.cluster.local,
                 {{ .Release.Name }}.idahobealefamily.com
-
               SABNZBD__PORT: &port 8080
               TZ: America/Boise
+
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
 
             probes:
-              liveness: &probes
+              liveness:
+                enabled: true
+                spec:
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+
+              readiness:
                 enabled: true
                 custom: true
                 spec:
-                  failureThreshold: 3
                   httpGet:
                     path: /api?mode=version
                     port: *port
-                  timeoutSeconds: 1
-              readiness: *probes
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
 
             resources:
               requests:
@@ -71,6 +83,18 @@ spec:
                 drop:
                   - "ALL"
               readOnlyRootFilesystem: true
+
+        statefulset:
+          podManagementPolicy: Parallel
+          volumeClaimTemplates:
+            - name: config
+              accessMode: ReadWriteOnce
+              size: 5Gi
+              storageClass: ceph-block
+              dataSourceRef:
+                apiGroup: kopiur.home-operations.com
+                kind: Restore
+                name: "{{ .Release.Name }}"
 
     externalSecrets:
       sabnzbd:
@@ -93,17 +117,6 @@ spec:
             engineVersion: v2
 
     persistence:
-      backup:
-        type: nfs
-        path: /mnt/storage0/backup
-        server: truenas.internal
-        globalMounts:
-          - path: /backup
-            subPath: "{{ .Release.Name }}"
-
-      config:
-        existingClaim: "{{ .Release.Name }}"
-
       media:
         type: nfs
         path: /mnt/storage1/data
@@ -121,23 +134,18 @@ spec:
             subPath: clean.py
           - path: /scripts/replace_for.py
             readOnly: true
-
             subPath: replace_for.py
+
       tmp:
         type: emptyDir
 
     route:
       sabnzbd:
-        enabled: true
         hostnames:
           - "{{ .Release.Name }}.idahobealefamily.com"
         parentRefs:
           - name: envoy-internal
             namespace: networking
-        rules:
-          - backendRefs:
-              - identifier: sabnzbd
-                port: *port
 
     service:
       sabnzbd:

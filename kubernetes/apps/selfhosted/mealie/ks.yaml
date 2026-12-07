@@ -6,7 +6,7 @@ metadata:
   name: mealie
 spec:
   components:
-    - ../../../../components/kopiur/backup
+    - ../../../../components/kopiur/statefulset
     - ../../../../components/zeroscaler
   interval: 1h
   path: ./kubernetes/apps/selfhosted/mealie/app

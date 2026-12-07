@@ -23,6 +23,7 @@ spec:
 
     controllers:
       atuin:
+        type: statefulset
         annotations:
           reloader.stakater.com/auto: "true"
 
@@ -38,21 +39,34 @@ spec:
             env:
               ATUIN_DB_URI: sqlite:///config/atuin.db
               ATUIN_HOST: "0.0.0.0"
+              ATUIN_METRICS__ENABLE: "true"
+              ATUIN_METRICS__HOST: "0.0.0.0"
               ATUIN_OPEN_REGISTRATION: "true"
               ATUIN_PORT: &port 8888
               TZ: America/Boise
 
             probes:
-              liveness: &probes
+              liveness:
+                enabled: true
+                spec:
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+
+              readiness:
                 enabled: true
                 custom: true
                 spec:
-                  failureThreshold: 3
                   httpGet:
                     path: /healthz
                     port: *port
-                  timeoutSeconds: 1
-              readiness: *probes
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
 
             resources:
               requests:
@@ -67,9 +81,17 @@ spec:
                   - "ALL"
               readOnlyRootFilesystem: true
 
-    persistence:
-      config:
-        existingClaim: "{{ .Release.Name }}"
+        statefulset:
+          podManagementPolicy: Parallel
+          volumeClaimTemplates:
+            - name: config
+              accessMode: ReadWriteOnce
+              size: 5Gi
+              storageClass: ceph-block
+              dataSourceRef:
+                apiGroup: kopiur.home-operations.com
+                kind: Restore
+                name: "{{ .Release.Name }}"
 
     route:
       atuin:
@@ -79,14 +101,16 @@ spec:
         parentRefs:
           - name: envoy-internal
             namespace: networking
-        rules:
-          - backendRefs:
-              - identifier: atuin
-                port: *port
 
     service:
       atuin:
-        controller: atuin
         ports:
           http:
             port: *port
+          metrics:
+            port: 9001
+
+    serviceMonitor:
+      atuin:
+        endpoints:
+          - port: metrics

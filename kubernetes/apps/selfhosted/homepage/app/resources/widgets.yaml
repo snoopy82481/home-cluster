@@ -1,7 +1,7 @@
 ---
 - search:
-    provider: google
-    showSearchSuggestions: true
+    provider: custom
+    url: http://search.idahobealefamily.com/search?q=
     target: _blank
 - greeting:
     text_size: x1

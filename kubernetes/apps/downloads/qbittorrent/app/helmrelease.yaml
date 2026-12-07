@@ -24,6 +24,7 @@ spec:
 
     controllers:
       qbittorrent:
+        type: statefulset
         annotations:
           reloader.stakater.com/auto: "true"
 
@@ -135,17 +136,20 @@ spec:
               liveness:
                 enabled: true
                 spec:
-                  failureThreshold: 5
+                  periodSeconds: 30
                   timeoutSeconds: 5
+                  failureThreshold: 5
+
               readiness:
                 enabled: true
                 custom: true
                 spec:
-                  failureThreshold: 5
                   httpGet:
                     path: /api/v2/app/version
                     port: *port
                   timeoutSeconds: 5
+                  failureThreshold: 5
+
               startup:
                 enabled: true
                 spec:
@@ -165,6 +169,18 @@ spec:
                   - ALL
               readOnlyRootFilesystem: true
               runAsNonRoot: true
+
+        statefulset:
+          podManagementPolicy: Parallel
+          volumeClaimTemplates:
+            - name: config
+              accessMode: ReadWriteOnce
+              size: 5Gi
+              storageClass: ceph-block
+              dataSourceRef:
+                apiGroup: kopiur.home-operations.com
+                kind: Restore
+                name: "{{ .Release.Name }}"
 
     externalSecrets:
       gluetun-secret:
@@ -241,7 +257,6 @@ spec:
                     protocol: TCP
           - toEntities:
               - cluster
-
         endpointSelector: {}
         ingress:
           - fromEndpoints:
@@ -264,13 +279,6 @@ spec:
         type: cilium
 
     persistence:
-      config:
-        existingClaim: "{{ .Release.Name }}"
-        advancedMounts:
-          qbittorrent:
-            qbittorrent:
-              - path: /config
-
       gluetun:
         type: secret
         name: gluetun-secret
@@ -295,7 +303,6 @@ spec:
 
     route:
       qbittorrent:
-        enabled: true
         hostnames:
           - "{{ .Release.Name }}.idahobealefamily.com"
         parentRefs:

@@ -6,14 +6,13 @@ metadata:
   name: sabnzbd
 spec:
   components:
-    - ../../../../components/kopiur/backup
+    - ../../../../components/kopiur/statefulset
     - ../../../../components/zeroscaler
   interval: 1h
   path: ./kubernetes/apps/media/sabnzbd/app
   postBuild:
     substitute:
       APP: sabnzbd
-      KOPIUR_CAPACITY: 1Gi
   prune: true
   sourceRef:
     kind: ExternalArtifact

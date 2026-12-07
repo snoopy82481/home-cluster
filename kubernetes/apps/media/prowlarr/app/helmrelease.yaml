@@ -23,6 +23,7 @@ spec:
 
     controllers:
       prowlarr:
+        type: statefulset
         annotations:
           reloader.stakater.com/auto: "true"
 
@@ -52,27 +53,49 @@ spec:
               liveness:
                 enabled: true
                 spec:
-                  failureThreshold: 5
+                  periodSeconds: 30
                   timeoutSeconds: 5
+                  failureThreshold: 5
+
               readiness:
                 enabled: true
                 custom: true
                 spec:
-                  failureThreshold: 5
                   httpGet:
                     path: /ping
                     port: *port
                   timeoutSeconds: 5
+                  failureThreshold: 5
+
               startup:
                 enabled: true
                 spec:
                   failureThreshold: 30
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - "ALL"
+              readOnlyRootFilesystem: true
 
             resources:
               requests:
                 cpu: 100m
               limits:
                 memory: 1Gi
+
+        statefulset:
+          podManagementPolicy: Parallel
+          volumeClaimTemplates:
+            - name: config
+              accessMode: ReadWriteOnce
+              size: 5Gi
+              storageClass: ceph-block
+              dataSourceRef:
+                apiGroup: kopiur.home-operations.com
+                kind: Restore
+                name: "{{ .Release.Name }}"
 
     externalSecrets:
       prowlarr:
@@ -81,7 +104,6 @@ spec:
           - remoteRef:
               key: PROWLARR_APIKEY
             secretKey: PROWLARR__AUTH__APIKEY
-
         refreshInterval: 12h
         secretStoreRef:
           kind: ClusterSecretStore
@@ -90,35 +112,16 @@ spec:
           name: prowlarr-secret
 
     persistence:
-      backup:
-        type: nfs
-        path: /mnt/storage0/backup
-        server: truenas.internal
-        globalMounts:
-          - path: /backup
-            subPath: "{{ .Release.Name }}"
-      config:
-        existingClaim: "{{ .Release.Name }}"
-
-      tmpfs:
+      tmp:
         type: emptyDir
-        globalMounts:
-          - path: /tmp
-            subPath: tmp
 
     route:
       prowlarr:
-        enabled: true
         hostnames:
           - "{{ .Release.Name }}.idahobealefamily.com"
         parentRefs:
           - name: envoy-internal
             namespace: networking
-
-        rules:
-          - backendRefs:
-              - identifier: prowlarr
-                port: *port
 
     service:
       prowlarr:

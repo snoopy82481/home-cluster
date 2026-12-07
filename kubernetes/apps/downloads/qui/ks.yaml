@@ -6,14 +6,13 @@ metadata:
   name: qui
 spec:
   components:
-    - ../../../../components/kopiur/backup
+    - ../../../../components/kopiur/statefulset
     - ../../../../components/zeroscaler
   interval: 1h
   path: ./kubernetes/apps/downloads/qui/app
   postBuild:
     substitute:
       APP: qui
-      KOPIUR_CAPACITY: 1Gi
   prune: true
   sourceRef:
     kind: ExternalArtifact
