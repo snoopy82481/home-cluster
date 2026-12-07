@@ -13,7 +13,6 @@ spec:
   postBuild:
     substitute:
       APP: sonarr
-      KOPIUR_CAPACITY: 2Gi
   prune: true
   sourceRef:
     kind: ExternalArtifact
