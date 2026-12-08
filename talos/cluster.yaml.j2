@@ -25,7 +25,11 @@ apiVersion: v1alpha1
 kind: LinkAliasConfig
 name: net0
 selector:
+{% if "kmaster" in node %}
+  match: link.driver == "virtio_net" && mac(link.permanent_addr).startsWith("bc:24:11:7a:")
+{% else %}
   match: link.driver == "e1000e" && mac(link.permanent_addr).startsWith("54:bf:64:")
+{% endif %}
 ---
 apiVersion: v1alpha1
 kind: BondConfig
@@ -80,7 +84,11 @@ installer:
   image: factory.talos.dev/metal-installer/{{ schematic }}:v1.14.7
 provisioning:
   diskSelector:
+{% if "kmaster" in node %}
+    match: disk.dev_path  == "/dev/sda"
+{% else %}
     match: disk.model  == "SPCC Solid State" && disk.transport == "sata"
+{% endif %}
   wipe: false
 ---
 apiVersion: v1alpha1

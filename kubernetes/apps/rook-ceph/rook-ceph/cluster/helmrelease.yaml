@@ -31,6 +31,20 @@ spec:
         ssl: false
         prometheusEndpoint: http://prometheus-operated.monitoring.svc.cluster.local:9090
 
+      # Uncomment after migrating back from optiplex machines.
+      # placement:
+      #   mon:
+      #     nodeAffinity:
+      #       requiredDuringSchedulingIgnoredDuringExecution:
+      #         nodeSelectorTerms:
+      #           - matchExpressions:
+      #               - key: kubernetes.io/hostname
+      #                 operator: In
+      #                 values:
+      #                   - kmaster1
+      #                   - kmaster2
+      #                   - kmaster3
+
       resources:
         osd:
           limits:
@@ -53,8 +67,28 @@ spec:
             keyType: aes256k
 
       storage:
-        devicePathFilter: /dev/disk/by-id/nvme-SPCC_M.2_PCIe_SSD_.*
+        # devicePathFilter: /dev/disk/by-id/nvme-SPCC_M.2_PCIe_SSD_.*
+        useAllNodes: false
         useAllDevices: false
+        nodes:
+          - name: "kmaster1"
+            devices:
+              - name: /dev/disk/by-id/ata-QEMU_HARDDISK_QM00007
+          - name: "kmaster2"
+            devices:
+              - name: /dev/disk/by-id/ata-QEMU_HARDDISK_QM00007
+          - name: "kmaster3"
+            devices:
+              - name: /dev/disk/by-id/ata-QEMU_HARDDISK_QM00007
+          - name: "k8s-0"
+            devices:
+              - name: /dev/disk/by-id/nvme-SPCC_M.2_PCIe_SSD_A20251022N301KG02245
+          - name: "k8s-1"
+            devices:
+              - name: /dev/disk/by-id/nvme-SPCC_M.2_PCIe_SSD_AA230222NV01KG00908
+          - name: "k8s-2"
+            devices:
+              - name: /dev/disk/by-id/nvme-SPCC_M.2_PCIe_SSD_AA230222NV01KG05678
 
     monitoring:
       enabled: true

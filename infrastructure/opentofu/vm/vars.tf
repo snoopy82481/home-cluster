@@ -45,14 +45,3 @@ variable "worker_mac" {
 locals {
   proxmox_secrets = jsondecode(data.doppler_secrets.home-cluster.map.PROXMOX)
 }
-
-locals {
-  talos_images = yamldecode(
-    file("${path.module}/../../../talos/talenv.yaml")
-  ).talosImages
-
-  talos_iso_names = {
-    for role, image_url in local.talos_images :
-    role => "talos-${substr(regex("[0-9a-f]{64}", image_url), 0, 8)}-secureboot.iso"
-  }
-}

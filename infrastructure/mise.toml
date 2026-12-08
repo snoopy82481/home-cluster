@@ -81,3 +81,28 @@ run = '''
 eval "args=(${usage_args:-})"
 mise run //infrastructure:proxmox-tofu output "${args[@]}"
 '''
+
+[tasks.talos-iso]
+hide = true
+dir = "../talos"
+usage = 'arg "[node]"'
+run = '''
+version="$(awk '
+    /^---[[:space:]]*$/ { unattended = 0 }
+    $0 == "kind: UnattendedInstallConfig" { unattended = 1 }
+    unattended && /^installer:$/ { installer = 1; next }
+    installer && /^[^[:space:]]/ { exit }
+    installer && /^  image: / {
+        sub(/^.*:/, "")
+        print
+        exit
+    }
+' cluster.yaml.j2)"
+if [[ -z "$version" ]]; then
+    printf '%s\n' 'Missing installer image tag in UnattendedInstallConfig' >&2
+    exit 1
+fi
+
+schematic="$(mise run //talos:schematic-id "${usage_node:-}")"
+jq -n --arg filename "talos-${version}-${schematic:0:8}.iso" '{filename: $filename}'
+'''
