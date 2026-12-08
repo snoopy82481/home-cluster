@@ -12,7 +12,7 @@ spec:
   jobLabel: grafana
   namespaceSelector:
     matchNames:
-      - o11y
+      - monitoring
   selector:
     matchLabels:
       dashboards: grafana

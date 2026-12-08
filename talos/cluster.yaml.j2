@@ -201,7 +201,9 @@ nodeIP:
   validSubnets:
     - 192.168.20.0/24
 labels:
+{% if "k8s" in node %}
   node.kubernetes.io/gpu: "true"
+{% endif %}
   topology.kubernetes.io/region: main
 ---
 apiVersion: v1alpha1
