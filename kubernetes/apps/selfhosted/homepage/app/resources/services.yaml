@@ -173,12 +173,12 @@
           site: home
 
     - pfSense:
-        href: https://pfsense.idahobealefamily.com:10443
+        href: https://pfsense.internal
         icon: pfsense
         description: pfSense Firewall
         widget:
           type: pfsense
-          url: https://pfsense.idahobealefamily.com:10443
+          url: https://pfsense.internal
           headers:
             X-API-Key: "{{HOMEPAGE_VAR_PFSENSE_API_KEY}}"
           wan: ix0
