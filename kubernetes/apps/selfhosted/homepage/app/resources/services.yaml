@@ -125,29 +125,19 @@
           url: http://qbittorrent.downloads.svc.cluster.local.:8080
 
 - Monitoring:
-    - Grafana:
-        href: https://grafana.idahobealefamily.com
-        icon: grafana
-        description: Monitoring Dashboard
-        app: grafana-operator
-        namespace: monitoring
-        widget:
-          type: grafana
-          version: 2
-          alerts: grafana
-          url: http://grafana-service.monitoring.svc.cluster.local.:3000
-          username: "{{HOMEPAGE_VAR_GRAFANA_ADMIN_USER}}"
-          password: "{{HOMEPAGE_VAR_GRAFANA_ADMIN_PASSWORD}}"
-
-    - Prometheus Metrics:
-        href: https://prometheus.idahobealefamily.com
-        icon: prometheus
-        description: Monitoring Metrics
-        app: prometheus
-        namespace: monitoring
-        widget:
-          type: prometheus
-          url: http://prometheus-operated.monitoring.svc.cluster.local:9090
+    # - Grafana:
+    #     href: https://grafana.idahobealefamily.com
+    #     icon: grafana
+    #     description: Monitoring Dashboard
+    #     app: grafana-operator
+    #     namespace: monitoring
+    #     widget:
+    #       type: grafana
+    #       version: 2
+    #       alerts: grafana
+    #       url: http://grafana-service.monitoring.svc.cluster.local.:3000
+    #       username: "{{HOMEPAGE_VAR_GRAFANA_ADMIN_USER}}"
+    #       password: "{{HOMEPAGE_VAR_GRAFANA_ADMIN_PASSWORD}}"
 
 - Storage:
     - TrueNAS:
@@ -173,12 +163,12 @@
           site: home
 
     - pfSense:
-        href: https://pfsense.idahobealefamily.com:10443
+        href: https://pfsense.internal
         icon: pfsense
         description: pfSense Firewall
         widget:
           type: pfsense
-          url: https://pfsense.idahobealefamily.com:10443
+          url: https://pfsense.internal
           headers:
             X-API-Key: "{{HOMEPAGE_VAR_PFSENSE_API_KEY}}"
           wan: ix0

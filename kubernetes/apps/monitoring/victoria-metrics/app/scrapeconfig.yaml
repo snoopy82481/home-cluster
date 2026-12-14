@@ -1,0 +1,32 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/scrapeconfig_v1alpha1.json
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: pfsense
+spec:
+  staticConfigs:
+    - targets:
+        - pfsense.internal:9100
+  metricsPath: /metrics
+  relabelings:
+    - action: replace
+      targetLabel: job
+      replacement: pfsense
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/scrapeconfig_v1alpha1.json
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: proxmox
+spec:
+  staticConfigs:
+    - targets:
+        - proxmox.internal:9221
+  metricsPath: /pve
+  params:
+    module: [default]
+  relabelings:
+    - action: replace
+      targetLabel: job
+      replacement: proxmox

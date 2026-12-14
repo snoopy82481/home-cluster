@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app smartctl-exporter
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/prometheus-community/charts/prometheus-smartctl-exporter
+      ref:
+        tag: 0.20.1
+  interval: 1h
+  values:
+    fullnameOverride: *app
+    serviceMonitor:
+      enabled: true
