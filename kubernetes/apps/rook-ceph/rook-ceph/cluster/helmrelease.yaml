@@ -81,8 +81,8 @@ spec:
           gethomepage.dev/name: Rook Ceph Dashboard
           gethomepage.dev/group: Storage
           gethomepage.dev/description: "Rook Ceph Storage Dashboard"
-          gethomepage.dev/icon: rook.png
-          gethomepage.dev/app: rook-ceph-mgr
+          gethomepage.dev/icon: rook
+          gethomepage.dev/pod-selector: "app.kubernetes.io/name=rook-ceph-mgr"
         host:
           name: rook.idahobealefamily.com
         parentRefs:

@@ -182,8 +182,9 @@ spec:
           gethomepage.dev/name: Victoria Metrics
           gethomepage.dev/description: Victoria Metrics
           gethomepage.dev/enabled: "true"
+          gethomepage.dev/pod-selector: "app.kubernetes.io/name=vmsingle"
           gethomepage.dev/widget.type: "prometheus"
-          gethomepage.dev/widget.url: http://vmsingle.monitoring.svc.cluster.local.:8428
+          gethomepage.dev/widget.url: http://vmsingle-victoria-metrics.monitoring.svc.cluster.local.:8428
         hostnames:
           - vmsingle.idahobealefamily.com
         parentRefs:
@@ -218,6 +219,7 @@ spec:
           gethomepage.dev/name: Victoria Logs
           gethomepage.dev/group: Monitoring
           gethomepage.dev/description: Victoria Logs
+          gethomepage.dev/pod-selector: "app.kubernetes.io/name=vlsingle"
           gethomepage.dev/enabled: "true"
         hostnames:
           - vlogs.idahobealefamily.com
