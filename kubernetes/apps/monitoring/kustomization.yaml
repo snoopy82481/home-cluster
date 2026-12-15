@@ -8,12 +8,15 @@ components:
   - ../../components/alerts
 
 resources:
-  - ./gatus/ks.yaml
+  - ./namespace.yaml
+  - ./blackbox-exporter/ks.yaml
+  - ./gatus-sidecar/ks.yaml
   - ./grafana-operator/ks.yaml
   - ./kromgo/ks.yaml
-  - ./kube-prometheus-stack/ks.yaml
-  #  - ./kyverno/ks.yaml
-  # ! Enable after official deployment of minnieverse is available at all times
-  # - ./minnieverse/ks.yaml
-  - ./namespace.yaml
-  - ./victoria-logs/ks.yaml
+  - ./prometheus-adapter/ks.yaml
+  - ./prometheus-operator-crds/ks.yaml
+  - ./silence-operator/ks.yaml
+  - ./smartctl-exporter/ks.yaml
+  - ./snmp-exporter/ks.yaml
+  - ./talos-logs-relay/ks.yaml
+  - ./victoria-metrics/ks.yaml

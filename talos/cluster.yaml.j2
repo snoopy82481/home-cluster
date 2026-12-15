@@ -9,7 +9,7 @@ machine:
     rbac: true
   logging:
     destinations:
-      - endpoint: tcp://10.43.0.60:6050/
+      - endpoint: tcp://127.0.0.1:6050/
         format: json_lines
         extraTags:
           node: {{ node }}
@@ -116,6 +116,14 @@ interval: 168h0m0s
 apiVersion: v1alpha1
 kind: FilesystemScrubConfig
 interval: 168h0m0s
+---
+apiVersion: v1alpha1
+kind: KmsgLogConfig
+name: talos-logs-relay
+url: tcp://127.0.0.1:6050/
+#! Uncomment after upgrade to Talos v1.15.0
+# extraTags:
+#   node: {{ node }}
 ---
 apiVersion: v1alpha1
 kind: KernelModuleConfig

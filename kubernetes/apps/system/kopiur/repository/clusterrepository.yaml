@@ -35,3 +35,53 @@ spec:
       minDuration: 1h
   scheduleDefaults:
     timezone: America/Boise
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kopiur.home-operations.com/clusterrepository_v1alpha1.json
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: ClusterRepository
+metadata:
+  name: truenas-s3
+spec:
+  allowedNamespaces:
+    all: true
+  backend:
+    s3:
+      auth:
+        secretRef:
+          name: kopiur-repository-secret
+          namespace: system
+      bucket: kopiur
+      endpoint: truenas.internal:30292
+      region: us-east-1
+      tls:
+        disableTls: true
+  encryption:
+    passwordSecretRef:
+      name: kopiur-repository-secret
+      namespace: system
+      key: KOPIA_PASSWORD
+  execution:
+    mode: Central
+  maintenance:
+    schedule:
+      quick:
+        cron: 0 * * * *
+        jitter: 10m
+      full:
+        cron: 0 3 * * *
+        jitter: 1h
+  moverDefaults:
+    cache:
+      # Every cache PVC is 5Gi or larger. Kopia's own defaults are 5000 MiB per
+      # budget, larger than the whole PVC, so the sweeper never runs and the
+      # cache fills the volume. The metadata budget applies twice: kopia caps
+      # the index-blobs cache at the same size.
+      contentCacheSizeMb: 512
+      metadataCacheSizeMb: 1024
+    podLabels:
+      app.kubernetes.io/name: kopiur-mover
+  parameters:
+    epoch:
+      minDuration: 1h
+  scheduleDefaults:
+    timezone: America/Boise

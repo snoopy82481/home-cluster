@@ -1,0 +1,71 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: gatus-sidecar
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/home-operations/charts/gatus-sidecar
+      ref:
+        tag: 0.6.2
+  interval: 1h
+  values:
+    deploymentAnnotations:
+      reloader.stakater.com/auto: "true"
+
+    gatus:
+      delayStartSeconds: "5"
+
+      env:
+        TZ: America/Boise
+
+      extraEnv:
+        - name: POSTGRES_URI
+          valueFrom:
+            secretKeyRef:
+              name: gatus-postgres-app
+              key: uri
+
+      envFrom:
+        - secretRef:
+            name: "{{ .Release.Name }}-secret"
+
+    sidecar:
+      kinds:
+        httproute:
+          enable: true
+
+    httpRoute:
+      enabled: true
+      annotations:
+        gethomepage.dev/icon: gatus
+        gethomepage.dev/group: Monitoring
+        gethomepage.dev/description: Status Monitoring
+        gethomepage.dev/enabled: "true"
+        gethomepage.dev/widget.type: "gatus"
+        gethomepage.dev/widget.url: http://gatus-sidecar.monitoring.svc.cluster.local.:8080
+      hostnames:
+        - "{{ .Release.Name }}.idahobealefamily.com"
+        - status.idahobealefamily.com
+      parentRefs:
+        - name: envoy-external
+          namespace: networking
+
+    monitoring:
+      serviceMonitor:
+        enabled: true
+
+    config:
+      existingConfigMap: "{{ .Release.Name }}-configmap"
+      items:
+        - key: config.yaml
+          path: config.yaml
+
+    resources:
+      requests:
+        cpu: 100m
+      limits:
+        memory: 512Mi
