@@ -124,6 +124,19 @@
           type: qbittorrent
           url: http://qbittorrent.downloads.svc.cluster.local.:8080
 
+- Monitoring:
+    - Grafana:
+        href: https://grafana.idahobealefamily.com
+        icon: grafana
+        description: Grafana Dashboards
+        app: grafana-operator
+        namespace: monitoring
+        widget:
+          type: grafana
+          url: http://grafana-service.monitoring.svc.cluster.local.:3000
+          username: "{{HOMEPAGE_VAR_GRAFANA_ADMIN_USER}}"
+          password: "{{HOMEPAGE_VAR_GRAFANA_ADMIN_PASSWORD}}"
+
 - Storage:
     - TrueNAS:
         href: https://truenas.internal
@@ -190,6 +203,18 @@
           url: https://proxmox.idahobealefamily.com:8006
           username: "{{HOMEPAGE_VAR_PROXMOX_TOKEN_ID}}"
           password: "{{HOMEPAGE_VAR_PROXMOX_TOKEN_SECRET}}"
+
+- Selfhosted:
+    - Mealie:
+        href: https://mealie.idahobealefamily.com
+        icon: mealie
+        description: A self-hosted recipe manager and meal planner.
+        app: mealie
+        namespace: selfhosted
+        widget:
+          type: mealie
+          url: http://mealie.selfhosted.svc.cluster.local.:9000
+          key: "{{HOMEPAGE_VAR_MEALIE_API_TOKEN}}"
 
 - Calendar:
     - Agenda:

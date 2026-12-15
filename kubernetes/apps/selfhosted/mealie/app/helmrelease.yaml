@@ -124,16 +124,6 @@ spec:
 
     route:
       app:
-        annotations:
-          gethomepage.dev/description: A self-hosted recipe manager and meal planner.
-          gethomepage.dev/enabled: "true"
-          gethomepage.dev/group: Selfhosted
-          gethomepage.dev/icon: mealie
-          gethomepage.dev/name: Mealie
-          gethomepage.dev/widget.type: mealie
-          gethomepage.dev/version: "2"
-          gethomepage.dev/widget.url: https://mealie.idahobealefamily.com
-          gethomepage.dev/widget.key: "{{ `{{ HOMEPAGE_VAR_MEALIE_API_TOKEN }}` }}"
         hostnames:
           - "{{ .Release.Name }}.idahobealefamily.com"
           - recipes.idahobealefamily.com
