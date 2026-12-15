@@ -15,7 +15,7 @@ spec:
       runAsGroup: 65534
   repository:
     kind: ClusterRepository
-    name: truenas
+    name: truenas-s3
   sources:
     - pvc:
         name: vmsingle-victoria-metrics
@@ -42,7 +42,7 @@ spec:
       runAsGroup: 65534
   repository:
     kind: ClusterRepository
-    name: truenas
+    name: truenas-s3
   sources:
     - pvc:
         name: vlsingle-victoria-metrics
