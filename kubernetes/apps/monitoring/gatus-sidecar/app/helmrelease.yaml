@@ -29,10 +29,6 @@ spec:
               name: gatus-postgres-app
               key: uri
 
-      envFrom:
-        - secretRef:
-            name: "{{ .Release.Name }}-secret"
-
     sidecar:
       kinds:
         httproute:
@@ -41,6 +37,7 @@ spec:
     httpRoute:
       enabled: true
       annotations:
+        gatus.home-operations.com/enabled: "false"
         gethomepage.dev/icon: gatus
         gethomepage.dev/group: Monitoring
         gethomepage.dev/description: Status Monitoring
