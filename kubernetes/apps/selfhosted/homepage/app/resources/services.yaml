@@ -133,6 +133,8 @@
         namespace: monitoring
         widget:
           type: grafana
+          version: 2
+          alerts: grafana
           url: http://grafana-service.monitoring.svc.cluster.local.:3000
           username: "{{HOMEPAGE_VAR_GRAFANA_ADMIN_USER}}"
           password: "{{HOMEPAGE_VAR_GRAFANA_ADMIN_PASSWORD}}"
