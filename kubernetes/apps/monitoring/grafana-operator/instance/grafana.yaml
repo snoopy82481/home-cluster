@@ -70,6 +70,7 @@ spec:
   httpRoute:
     metadata:
       annotations:
+        gethomepage.dev/name: Grafana
         gethomepage.dev/icon: grafana
         gethomepage.dev/group: Monitoring
         gethomepage.dev/description: Monitoring Dashboard

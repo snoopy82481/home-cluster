@@ -81,41 +81,33 @@ spec:
     alertmanager:
       config:
         route:
-          groupBy:
+          group_by:
             - alertname
             - cluster
             - job
-          groupInterval: 10m
-          groupWait: 1m
+          group_interval: 10m
+          group_wait: 1m
           receiver: discord
-          repeatInterval: 12h
+          repeat_interval: 12h
           routes:
             - receiver: blackhole
               matchers:
-                - name: alertname
-                  value: InfoInhibitor
-                  matchType: =
+                - 'alertname="InfoInhibitor"'
             - receiver: discord
               matchers:
-                - name: severity
-                  value: critical
-                  matchType: =
-        inhibitRules:
+                - 'severity="critical"'
+        inhibit_rules:
           - equal:
               - alertname
               - namespace
-            sourceMatch:
-              - name: severity
-                value: critical
-                matchType: =
-            targetMatch:
-              - name: severity
-                value: warning
-                matchType: =
+            source_matchers:
+              - 'severity="critical"'
+            target_matchers:
+              - 'severity="warning"'
         receivers:
           - name: blackhole
           - name: discord
-            discordConfigs:
+            discord_configs:
               - title: |-
                   [{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] {{ if eq .Status "firing" }}{{ if eq .CommonLabels.severity "critical" }}🔥{{ else if eq .CommonLabels.severity "warning" }}⚠️{{ else }}ℹ️{{ end }}{{ else }}✅{{ end }} {{ if ne .CommonAnnotations.summary ""}}{{ .CommonAnnotations.summary }} {{ else if ne .CommonAnnotations.message ""}}{{ .CommonAnnotations.message }} {{ else if ne .CommonAnnotations.description ""}}{{ .CommonAnnotations.description }} {{ else }}{{ .CommonLabels.alertname }}{{ end }}
                 message: |-
@@ -128,10 +120,8 @@ spec:
                     {{ range .Labels.SortedPairs }} • *{{ .Name }}:* `{{ .Value }}`
                     {{ end }}
                   {{ end }}
-                sendResolved: true
-                apiURL:
-                  name: alertmanager-secret
-                  key: DISCORD_WEBHOOK_URL
+                send_resolved: true
+                webhook_url_file: /etc/vm/secrets/alertmanager-secret/DISCORD_WEBHOOK_URL
       monzoTemplate:
         enabled: false
       route:
@@ -189,6 +179,7 @@ spec:
         annotations:
           gethomepage.dev/icon: victoriametrics
           gethomepage.dev/group: Monitoring
+          gethomepage.dev/name: Victoria Metrics
           gethomepage.dev/description: Victoria Metrics
           gethomepage.dev/enabled: "true"
           gethomepage.dev/widget.type: "prometheus"
@@ -224,6 +215,7 @@ spec:
         enabled: true
         annotations:
           gethomepage.dev/icon: victoriametrics
+          gethomepage.dev/name: Victoria Logs
           gethomepage.dev/group: Monitoring
           gethomepage.dev/description: Victoria Logs
           gethomepage.dev/enabled: "true"

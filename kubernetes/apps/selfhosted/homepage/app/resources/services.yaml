@@ -124,21 +124,6 @@
           type: qbittorrent
           url: http://qbittorrent.downloads.svc.cluster.local.:8080
 
-- Monitoring:
-    # - Grafana:
-    #     href: https://grafana.idahobealefamily.com
-    #     icon: grafana
-    #     description: Monitoring Dashboard
-    #     app: grafana-operator
-    #     namespace: monitoring
-    #     widget:
-    #       type: grafana
-    #       version: 2
-    #       alerts: grafana
-    #       url: http://grafana-service.monitoring.svc.cluster.local.:3000
-    #       username: "{{HOMEPAGE_VAR_GRAFANA_ADMIN_USER}}"
-    #       password: "{{HOMEPAGE_VAR_GRAFANA_ADMIN_PASSWORD}}"
-
 - Storage:
     - TrueNAS:
         href: https://truenas.internal

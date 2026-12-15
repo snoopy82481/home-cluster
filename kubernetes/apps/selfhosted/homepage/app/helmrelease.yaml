@@ -32,6 +32,7 @@ spec:
 
             env:
               HOMEPAGE_ALLOWED_HOSTS: "{{ .Release.Name }}.idahobealefamily.com"
+              HOMEPAGE_MCP_ENABLED: "true"
               TZ: America/Boise
 
             envFrom:
@@ -79,6 +80,9 @@ spec:
           - remoteRef:
               key: TRUENAS_AUDIT_API_KEY
             secretKey: TRUENAS_AUDIT_API_KEY
+          - remoteRef:
+              key: HOMEPAGE_MCP_TOKEN
+            secretKey: HOMEPAGE_MCP_TOKEN
         dataFrom:
           - extract:
               key: CLOUDFLARE
@@ -127,6 +131,7 @@ spec:
               HOMEPAGE_VAR_SONARR_UHD_APIKEY: "{{ .SONARR_UHD_APIKEY }}"
               HOMEPAGE_VAR_TAUTULLI_API_KEY: "{{ .TAUTULLI_API_KEY }}"
               HOMEPAGE_VAR_TRUENAS_AUDIT_API_KEY: "{{ .TRUENAS_AUDIT_API_KEY }}"
+              HOMEPAGE_MCP_TOKEN: "{{ .HOMEPAGE_MCP_TOKEN }}"
             engineVersion: v2
 
     persistence:
