@@ -68,19 +68,6 @@ spec:
               persistentVolumeClaim:
                 claimName: grafana-pvc
   httpRoute:
-    metadata:
-      annotations:
-        gethomepage.dev/name: Grafana
-        gethomepage.dev/icon: grafana
-        gethomepage.dev/group: Monitoring
-        gethomepage.dev/description: Monitoring Dashboard
-        gethomepage.dev/enabled: "true"
-        gethomepage.dev/widget.type: "grafana"
-        gethomepage.dev/widget.version: "2"
-        gethomepage.dev/widget.alerts: alertmanager
-        gethomepage.dev/widget.url: http://grafana-service.monitoring.svc.cluster.local.:3000
-        gethomepage.dev/widget.username: "{{GF_SECURITY_ADMIN_USER}}"
-        gethomepage.dev/widget.password: "{{GF_SECURITY_ADMIN_PASSWORD}}"
     spec:
       hostnames:
         - grafana.idahobealefamily.com
