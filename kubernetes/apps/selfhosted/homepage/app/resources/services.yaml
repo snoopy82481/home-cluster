@@ -139,6 +139,23 @@
           username: "{{HOMEPAGE_VAR_GRAFANA_ADMIN_USER}}"
           password: "{{HOMEPAGE_VAR_GRAFANA_ADMIN_PASSWORD}}"
 
+    - Victoria Metrics:
+        href: https://vmsingle.idahobealefamily.com/vmui
+        icon: victoriametrics
+        description: Victoria Metrics
+        app: vmsingle
+        namespace: monitoring
+        widget:
+          type: prometheusmetric
+          url: http://vmsingle-victoria-metrics.monitoring.svc.cluster.local.:8428
+          metrics:
+            - label: Targets Up
+              query: sum(up)
+            - label: Targets Down
+              query: sum(1 - up)
+            - label: Total
+              query: count(up)
+
 - Storage:
     - TrueNAS:
         href: https://truenas.internal
@@ -190,8 +207,34 @@
           tunnelid: "{{HOMEPAGE_VAR_CLOUDFLARE_TUNNEL_ID}}"
           key: "{{HOMEPAGE_VAR_CLOUDFLARE_HOMEPAGE_API_TOKEN}}"
 
+    - Tailscale Operator:
+        href: https://login.tailscale.com/admin/machines
+        icon: tailscale
+        description: Kubernetes Operator
+        widget:
+          type: tailscale
+          deviceid: "{{HOMEPAGE_VAR_TAILSCALE_OPERATOR_DEVICE_ID}}"
+          key: "{{HOMEPAGE_VAR_TAILSCALE_API_KEY}}"
+          fields:
+            - hostname
+            - address
+            - last_seen
+
+    - Tailscale Minnieverse:
+        href: https://login.tailscale.com/admin/machines
+        icon: tailscale
+        description: Remote Pi-hole
+        widget:
+          type: tailscale
+          deviceid: "{{HOMEPAGE_VAR_TAILSCALE_MINNIEVERSE_DEVICE_ID}}"
+          key: "{{HOMEPAGE_VAR_TAILSCALE_API_KEY}}"
+          fields:
+            - hostname
+            - address
+            - last_seen
+
     - Cisco CBS350:
-        href: https://cisco-cbs350.idahobealefamily.com
+        href: https://smallcisco.internal
         icon: si-cisco
         description: "Cisco CBS350 Switch Management"
 

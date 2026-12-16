@@ -98,6 +98,8 @@ spec:
               key: SONARR
           - extract:
               key: HOME
+          - extract:
+              key: TAILSCALE
         refreshInterval: 12h
         secretStoreRef:
           kind: ClusterSecretStore
@@ -129,6 +131,9 @@ spec:
               HOMEPAGE_VAR_SONARR_ANIME_APIKEY: "{{ .SONARR_ANIME_APIKEY }}"
               HOMEPAGE_VAR_SONARR_APIKEY: "{{ .SONARR_APIKEY }}"
               HOMEPAGE_VAR_SONARR_UHD_APIKEY: "{{ .SONARR_UHD_APIKEY }}"
+              HOMEPAGE_VAR_TAILSCALE_API_KEY: "{{ .tailscale_api_key }}"
+              HOMEPAGE_VAR_TAILSCALE_MINNIEVERSE_DEVICE_ID: "{{ .tailscale_minnieverse_device_id }}"
+              HOMEPAGE_VAR_TAILSCALE_OPERATOR_DEVICE_ID: "{{ .tailscale_operator_device_id }}"
               HOMEPAGE_VAR_TAUTULLI_API_KEY: "{{ .TAUTULLI_API_KEY }}"
               HOMEPAGE_VAR_TRUENAS_AUDIT_API_KEY: "{{ .TRUENAS_AUDIT_API_KEY }}"
               HOMEPAGE_MCP_TOKEN: "{{ .HOMEPAGE_MCP_TOKEN }}"
