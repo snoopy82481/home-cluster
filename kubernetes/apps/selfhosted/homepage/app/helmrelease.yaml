@@ -32,6 +32,8 @@ spec:
 
             env:
               HOMEPAGE_ALLOWED_HOSTS: "{{ .Release.Name }}.idahobealefamily.com"
+              HOMEPAGE_AUTH_ENABLED: "true"
+              HOMEPAGE_EXTERNAL_URL: "https://{{ .Release.Name }}.idahobealefamily.com"
               HOMEPAGE_MCP_ENABLED: "true"
               TZ: America/Boise
 
@@ -80,9 +82,6 @@ spec:
           - remoteRef:
               key: TRUENAS_AUDIT_API_KEY
             secretKey: TRUENAS_AUDIT_API_KEY
-          - remoteRef:
-              key: HOMEPAGE_MCP_TOKEN
-            secretKey: HOMEPAGE_MCP_TOKEN
         dataFrom:
           - extract:
               key: CLOUDFLARE
@@ -100,6 +99,8 @@ spec:
               key: HOME
           - extract:
               key: TAILSCALE
+          - extract:
+              key: HOMEPAGE
         refreshInterval: 12h
         secretStoreRef:
           kind: ClusterSecretStore
@@ -136,7 +137,9 @@ spec:
               HOMEPAGE_VAR_TAILSCALE_OPERATOR_DEVICE_ID: "{{ .tailscale_operator_device_id }}"
               HOMEPAGE_VAR_TAUTULLI_API_KEY: "{{ .TAUTULLI_API_KEY }}"
               HOMEPAGE_VAR_TRUENAS_AUDIT_API_KEY: "{{ .TRUENAS_AUDIT_API_KEY }}"
-              HOMEPAGE_MCP_TOKEN: "{{ .HOMEPAGE_MCP_TOKEN }}"
+              HOMEPAGE_MCP_TOKEN: "{{ .homepage_mcp_token }}"
+              HOMEPAGE_AUTH_SECRET: "{{ .homepage_auth_secret }}"
+              HOMEPAGE_AUTH_PASSWORD: "{{ .homepage_auth_password }}"
             engineVersion: v2
 
     persistence:
