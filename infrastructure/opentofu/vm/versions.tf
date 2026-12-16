@@ -10,7 +10,7 @@ terraform {
     }
     doppler = {
       source  = "DopplerHQ/doppler"
-      version = "1.24.0"
+      version = "1.25.0"
     }
   }
   required_version = ">=1.3.0"
