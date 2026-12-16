@@ -34,9 +34,8 @@ spec:
               tag: v1.38.0@sha256:d982e001610d0f9ba71e77b3b60e609fa249273e4bb60dcc61711c4ecf9c392e
 
             env:
-              QUI__AUTH_DISABLED: true
-              QUI__I_ACKNOWLEDGE_THIS_IS_A_BAD_IDEA: true
-              QUI__AUTH_DISABLED_ALLOWED_CIDRS: 0.0.0.0/0
+              QUI__AUTH_DISABLED_ALLOWED_CIDRS: |-
+                192.168.0.0/24, 192.168.20.0/24, 10.43.0.0/16, 10.42.0.0/16
               QUI__HOST: 0.0.0.0
               QUI__PORT: &port 80
               QUI__METRICS_ENABLED: true
