@@ -124,6 +124,17 @@
           type: qbittorrent
           url: http://qbittorrent.downloads.svc.cluster.local.:8080
 
+    - qui:
+        href: https://qui.idahobealefamily.com
+        icon: qui
+        description: Web interface for managing qBittorrent instances
+        app: qui
+        namespace: downloads
+        widget:
+          type: qui
+          url: http://qui.downloads.svc.cluster.local.:80
+          key: "{{HOMEPAGE_VAR_QUI_APIKEY}}"
+
 - Monitoring:
     - Grafana:
         href: https://grafana.idahobealefamily.com

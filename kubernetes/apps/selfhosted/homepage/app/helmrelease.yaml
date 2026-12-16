@@ -124,6 +124,7 @@ spec:
               HOMEPAGE_VAR_PROWLARR_APIKEY: "{{ .PROWLARR_APIKEY }}"
               HOMEPAGE_VAR_PROXMOX_TOKEN_ID: "{{ .homepage_token_id }}"
               HOMEPAGE_VAR_PROXMOX_TOKEN_SECRET: "{{ .homepage_token_secret }}"
+              HOMEPAGE_VAR_QUI_APIKEY: "{{ .homepage_var_qui_apikey }}"
               HOMEPAGE_VAR_RADARR_ANIME_APIKEY: "{{ .RADARR_ANIME_APIKEY }}"
               HOMEPAGE_VAR_RADARR_APIKEY: "{{ .RADARR_APIKEY }}"
               HOMEPAGE_VAR_RADARR_UHD_APIKEY: "{{ .RADARR_UHD_APIKEY }}"

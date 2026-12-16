@@ -126,12 +126,6 @@ spec:
     route:
       qui:
         enabled: true
-        annotations:
-          gethomepage.dev/description: A fast, modern web interface for qBittorrent. Supports managing multiple qBittorrent instances from a single, lightweight application.
-          gethomepage.dev/enabled: "true"
-          gethomepage.dev/group: Downloads
-          gethomepage.dev/icon: https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/qui-light.svg
-          gethomepage.dev/name: qui
         hostnames:
           - "{{ .Release.Name }}.idahobealefamily.com"
         parentRefs:
