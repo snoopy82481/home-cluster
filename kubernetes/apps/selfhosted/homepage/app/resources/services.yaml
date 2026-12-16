@@ -260,6 +260,7 @@
           type: mealie
           url: http://mealie.selfhosted.svc.cluster.local.:9000
           key: "{{HOMEPAGE_VAR_MEALIE_API_TOKEN}}"
+          version: 2
 
 - Calendar:
     - Agenda:
