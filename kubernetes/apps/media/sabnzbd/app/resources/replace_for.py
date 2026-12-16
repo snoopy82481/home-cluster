@@ -1,4 +1,4 @@
-#!/usr/bin/env python3 -OO
+#!/usr/bin/env python3
 
 """
 SABnzbd - Replace underscores with dots in filenames
@@ -10,44 +10,28 @@ Install:
 4. Assign replace_for.py to the desired category
 """
 
+import os
 import sys
 from pathlib import Path
 
 
-def main():
-    try:
-        (
-            scriptname,
-            directory,
-            orgnzbname,
-            jobname,
-            reportnumber,
-            category,
-            group,
-            postprocstatus,
-            url,
-        ) = sys.argv
-    except ValueError:
-        print("No command-line parameters found.")
-        sys.exit(1)
+def main() -> int:
+    directory = os.environ.get("SAB_COMPLETE_DIR")
+    if not directory or not (target_dir := Path(directory)).is_dir():
+        print("SAB_COMPLETE_DIR must point to an existing directory.")
+        return 1
 
-    target_dir = Path(directory)
+    for source in target_dir.glob("*_*"):
+        new_name = source.name.replace("_", ".")
+        try:
+            source.rename(source.with_name(new_name))
+        except (OSError, ValueError) as error:
+            print(f"Failed to rename {source.name}: {error}")
+        else:
+            print(f"{source.name} renamed to {new_name}")
 
-    if not target_dir.is_dir():
-        print(f"Directory not found: {directory}")
-        sys.exit(1)
-
-    for src_path in target_dir.iterdir():
-        if "_" in src_path.name:
-            dst_path = src_path.with_name(src_path.name.replace("_", "."))
-            try:
-                src_path.rename(dst_path)
-                print(f"{src_path.name} renamed to {dst_path.name}")
-            except Exception as e:
-                print(f"Failed to rename {src_path.name}: {e}")
-
-    sys.exit(0)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -1,4 +1,4 @@
-#!/usr/bin/python3 -OO
+#!/usr/bin/env python3
 
 """
 SABnzbd - Clean NZB Renamer
@@ -7,10 +7,11 @@ Removes common suffixes from NZB names added by bots.
 
 Install:
 1. Copy script to SABnzbd's script folder
-2. Run: sudo chmod +x Clean.py
-3. In SABnzbd: Config > Switches > Pre-queue user script > Select Clean.py
+2. Run: chmod +x clean.py
+3. In SABnzbd: Config > Switches > Pre-queue user script > Select clean.py
 """
 
+import os
 import re
 import sys
 
@@ -51,22 +52,20 @@ def clean_nzb_name(name: str) -> str:
     return name
 
 
-def main():
-    sys.argv = sys.argv[:9]
-    try:
-        _, nzbname, *_ = sys.argv
-    except ValueError:
-        sys.exit(1)  # Abort silently if args are invalid
+def main() -> int:
+    nzbname = os.environ.get("SAB_FINAL_NAME")
+    if not nzbname:
+        return 1
 
     cleaned_name = clean_nzb_name(nzbname)
 
     # SABnzbd expects specific output:
     print("1")  # Accept the job
     print(cleaned_name)  # New NZB name
-    print("\n" * 5)  # Required empty lines
+    print("\n" * 4)  # Leave the five remaining fields empty
 
-    sys.exit(0)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
