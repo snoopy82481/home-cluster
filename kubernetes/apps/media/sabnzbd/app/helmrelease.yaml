@@ -41,6 +41,7 @@ spec:
                 sabnzbd.media.svc.cluster.local,
                 {{ .Release.Name }}.idahobealefamily.com
               SABNZBD__PORT: &port 8080
+              SABNZBD__VERIFY_XFF_HEADER: "1"
               TZ: America/Boise
 
             envFrom:
