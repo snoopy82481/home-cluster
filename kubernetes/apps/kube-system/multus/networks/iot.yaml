@@ -11,7 +11,6 @@ spec:
       "name": "iot",
       "plugins": [
         {
-          "capabilities": {"ips": true},
           "type": "macvlan",
           "master": "bond0.30",
           "mode": "bridge",
