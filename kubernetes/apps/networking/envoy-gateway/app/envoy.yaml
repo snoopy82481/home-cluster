@@ -13,27 +13,15 @@ spec:
     kubernetes:
       envoyDeployment:
         replicas: 2
-        pod:
-          topologySpreadConstraints:
-            - labelSelector:
-                matchLabels:
-                  app.kubernetes.io/component: proxy
-                  app.kubernetes.io/managed-by: envoy-gateway
-              matchLabelKeys:
-                - gateway.envoyproxy.io/owning-gateway-name
-              maxSkew: 1
-              topologyKey: kubernetes.io/hostname
-              whenUnsatisfiable: DoNotSchedule
         container:
           imageRepository: mirror.gcr.io/envoyproxy/envoy
           resources:
             requests:
               cpu: 100m
-              memory: 1Gi
             limits:
               memory: 2Gi
-      envoyPDB:
-        minAvailable: 1
+      envoyService:
+        allocateLoadBalancerNodePorts: false
   shutdown:
     drainTimeout: 180s
   telemetry:
@@ -61,7 +49,7 @@ kind: Gateway
 metadata:
   name: envoy-external
   annotations:
-    external-dns.kubernetes.io/target: external.idahobealefamily.com
+    external-dns.kubernetes.io/target: &hostname external.idahobealefamily.com
     gatus.home-operations.com/endpoint: |-
       client:
         dns-resolver: tcp://1.1.1.1:53
@@ -70,7 +58,7 @@ spec:
   gatewayClassName: envoy
   infrastructure:
     annotations:
-      external-dns.kubernetes.io/hostname: external.idahobealefamily.com
+      external-dns.kubernetes.io/hostname: *hostname
       lbipam.cilium.io/ips: 192.168.20.57
   listeners:
     - name: http
@@ -92,7 +80,7 @@ kind: Gateway
 metadata:
   name: envoy-internal
   annotations:
-    external-dns.kubernetes.io/target: internal.idahobealefamily.com
+    external-dns.kubernetes.io/target: &hostname internal.idahobealefamily.com
     gatus.home-operations.com/endpoint: |-
       group: internal
       guarded: true
@@ -103,7 +91,7 @@ spec:
   gatewayClassName: envoy
   infrastructure:
     annotations:
-      external-dns.kubernetes.io/hostname: internal.idahobealefamily.com
+      external-dns.kubernetes.io/hostname: *hostname
       lbipam.cilium.io/ips: 192.168.20.58
   listeners:
     - name: http
@@ -133,7 +121,6 @@ spec:
     - type: Gzip
       gzip: {}
   retry:
-    numRetries: 2
     retryOn:
       triggers:
         - reset-before-request

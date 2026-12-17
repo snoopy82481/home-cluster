@@ -58,7 +58,7 @@ spec:
                 custom: true
                 spec:
                   httpGet:
-                    path: /healthz
+                    path: /
                     port: &port 8123
                   timeoutSeconds: 5
                   failureThreshold: 5
