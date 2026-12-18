@@ -75,7 +75,9 @@
     "generic-device-plugin",
     "grafana",
     "grafana-operator",
+    "home-assistant",
     "homepage",
+    "intel-gpu-resource-driver",
     "it-tools",
     "k8s-gateway",
     "kopiur",
@@ -88,6 +90,8 @@
     "minnieverse",
     "miroir",
     "monitoring",
+    "multus",
+    "multus-network",
     "prowlarr",
     "qbittorrent",
     "qui",
@@ -108,7 +112,7 @@
     "tailscale-operator",
     "tautulli",
     "tuppr",
-    "victoria-logs"
+    "victoria-metrics-stack"
   ],
   "files.associations": {
     "**/*.json5": "json5"
