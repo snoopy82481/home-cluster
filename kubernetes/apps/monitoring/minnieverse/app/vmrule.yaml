@@ -1,0 +1,184 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/operator.victoriametrics.com/vmrule_v1beta1.json
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: minnieverse-health
+spec:
+  groups:
+    - name: minnieverse.health
+      rules:
+        - alert: MinnieverseUndervoltage
+          expr: minnieverse_undervoltage_active{site="minnieverse"} == 1
+          labels:
+            site: minnieverse
+            severity: critical
+          annotations:
+            summary: Minnieverse • undervoltage detected
+            description: Check kernel logs and power delivery. Compare the 5 V input and SoC temperature.
+
+        - alert: MinnieverseUndervoltageRecorded
+          expr:
+            (minnieverse_undervoltage_occurred{site="minnieverse"} == 1) and (changes(minnieverse_undervoltage_occurred{site="minnieverse"}[10m])
+            > 0) unless on(site) (minnieverse_undervoltage_active{site="minnieverse"} == 1)
+          labels:
+            site: minnieverse
+            severity: warning
+          annotations:
+            summary: Minnieverse • undervoltage recorded since boot
+            description: A firmware flag changed to 1. Check the kernel journal for short events.
+
+        - alert: MinnieverseThrottling
+          expr: minnieverse_throttled_active{site="minnieverse"} == 1
+          labels:
+            site: minnieverse
+            severity: warning
+          annotations:
+            summary: Minnieverse • throttled detected
+            description: Check kernel logs and power delivery. Compare the 5 V input and SoC temperature.
+
+        - alert: MinnieverseThrottlingRecorded
+          expr:
+            (minnieverse_throttled_occurred{site="minnieverse"} == 1) and (changes(minnieverse_throttled_occurred{site="minnieverse"}[10m])
+            > 0) unless on(site) (minnieverse_throttled_active{site="minnieverse"} == 1)
+          labels:
+            site: minnieverse
+            severity: warning
+          annotations:
+            summary: Minnieverse • throttled recorded since boot
+            description: A firmware flag changed to 1. Check the kernel journal for short events.
+
+        - alert: MinnieverseNvmeWarning
+          expr: minnieverse_nvme_critical_warning{site="minnieverse"} > 0
+          labels:
+            site: minnieverse
+            severity: critical
+          annotations:
+            summary: Minnieverse • NVMe Warning
+            description: Inspect the SMART critical warning bitmask.
+
+        - alert: MinnieverseNvmeHot
+          expr: minnieverse_nvme_temperature_celsius{site="minnieverse"} > 70
+          labels:
+            site: minnieverse
+            severity: warning
+          annotations:
+            summary: Minnieverse • NVMe Hot
+            description: Check SSD cooling. Temperature exceeded 70 °C.
+          for: 5m
+
+        - alert: MinnieverseNvmeWear
+          expr: minnieverse_nvme_percentage_used{site="minnieverse"} > 80
+          labels:
+            site: minnieverse
+            severity: warning
+          annotations:
+            summary: Minnieverse • NVMe Wear
+            description: Review SSD endurance and backups.
+          for: 10m
+
+        - alert: MinnieverseMediaErrors
+          expr: increase(minnieverse_nvme_media_errors_total{site="minnieverse"}[30m]) > 0
+          labels:
+            site: minnieverse
+            severity: critical
+          annotations:
+            summary: Minnieverse • New NVMe media errors
+            description: Verify backups and inspect the drive.
+
+        - alert: MinnieverseUnsafeShutdown
+          expr: increase(minnieverse_nvme_unsafe_shutdowns_total{site="minnieverse"}[30m]) > 0
+          labels:
+            site: minnieverse
+            severity: warning
+          annotations:
+            summary: Minnieverse • New unsafe SSD shutdown
+            description: Compare power events and intentional shutdowns. A past count alone does not establish the cause.
+
+        - alert: MinnieverseSampleStale
+          expr:
+            (up{site="minnieverse",job="node-exporter"} == 1) unless on(site) (time() - minnieverse_sample_timestamp_seconds{site="minnieverse"}
+            < 180)
+          labels:
+            site: minnieverse
+            severity: warning
+          annotations:
+            summary: Minnieverse • sample data stale or missing
+            description: Inspect the corresponding systemd timer and Node Exporter textfile errors.
+          for: 3m
+
+        - alert: MinnieverseQualityStale
+          expr:
+            (up{site="minnieverse",job="node-exporter"} == 1) unless on(site) (time() - minnieverse_quality_timestamp_seconds{site="minnieverse"}
+            < 180)
+          labels:
+            site: minnieverse
+            severity: warning
+          annotations:
+            summary: Minnieverse • quality data stale or missing
+            description: Inspect the corresponding systemd timer and Node Exporter textfile errors.
+          for: 3m
+
+        - alert: MinnieverseCpuReadFailed
+          expr: minnieverse_cpu_read_success{site="minnieverse"} == 0
+          labels:
+            site: minnieverse
+            severity: warning
+          annotations:
+            summary: Minnieverse • cpu reading failed
+            description: Check the collector journal for failed sensor reads or ping command errors.
+          for: 3m
+
+        - alert: MinnieverseFirmwareReadFailed
+          expr: minnieverse_firmware_read_success{site="minnieverse"} == 0
+          labels:
+            site: minnieverse
+            severity: warning
+          annotations:
+            summary: Minnieverse • firmware reading failed
+            description: Check the collector journal for failed sensor reads or ping command errors.
+          for: 3m
+
+        - alert: MinnieverseNvmeReadFailed
+          expr: minnieverse_nvme_read_success{site="minnieverse"} == 0
+          labels:
+            site: minnieverse
+            severity: warning
+          annotations:
+            summary: Minnieverse • nvme reading failed
+            description: Check the collector journal for failed sensor reads or ping command errors.
+          for: 3m
+
+        - alert: MinnieverseProbeReadFailed
+          expr: minnieverse_probe_read_success{site="minnieverse"} == 0
+          labels:
+            site: minnieverse
+            severity: warning
+          annotations:
+            summary: Minnieverse • probe reading failed
+            description: Check the collector journal for failed sensor reads or ping command errors.
+          for: 3m
+
+        - alert: MinnieverseExternalLoss
+          expr:
+            count by(site) (avg_over_time(minnieverse_probe_loss_ratio{site="minnieverse",target=~"cloudflare|quad9"}[5m]) >= 0.1)
+            >= 2
+          labels:
+            site: minnieverse
+            severity: warning
+          annotations:
+            summary: Minnieverse • Loss to both public targets
+            description: Check eero latency and Ethernet errors. ICMP filtering can also cause loss.
+          for: 5m
+
+        - alert: MinnieverseExternalLatency
+          expr:
+            count by(site) (avg_over_time(minnieverse_probe_rtt_seconds{site="minnieverse",target=~"cloudflare|quad9"}[5m]) > 0.15)
+            >= 2
+          labels:
+            site: minnieverse
+            severity: warning
+          annotations:
+            summary: Minnieverse • High public round-trip times
+            description: Both external targets average over 150 ms. Compare gateway latency and link load.
+          for: 5m
