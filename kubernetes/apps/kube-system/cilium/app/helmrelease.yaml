@@ -15,6 +15,10 @@ spec:
   values:
     autoDirectNodeRoutes: true
 
+    bandwidthManager:
+      enabled: true
+      bbr: true
+
     bgpControlPlane:
       enabled: true
 
@@ -33,12 +37,10 @@ spec:
     cni:
       exclusive: false
 
-    Cluster:
-      name: betty
-      id: 0
-
     dashboards:
       enabled: true
+
+    devices: bond+
 
     debug:
       enabled: false
@@ -49,11 +51,22 @@ spec:
     envoy:
       enabled: false
 
-    gatewayAPI:
-      enabled: false
-
     hubble:
-      enabled: false
+      eventBufferCapacity: "65535"
+      metrics:
+        dashboards:
+          enabled: true
+        enabled:
+          - drop:labelsContext=source_namespace,destination_namespace;sourceContext=app|reserved-identity;destinationContext=app|reserved-identity
+          - flow:labelsContext=source_namespace,destination_namespace;sourceContext=app|reserved-identity;destinationContext=app|reserved-identity
+          - icmp:labelsContext=source_namespace,destination_namespace;sourceContext=app|reserved-identity;destinationContext=app|reserved-identity
+          - tcp:labelsContext=source_namespace,destination_namespace;sourceContext=app|reserved-identity;destinationContext=app|reserved-identity
+        serviceMonitor:
+          enabled: true
+      relay:
+        enabled: true
+      ui:
+        enabled: true
 
     ipam:
       mode: kubernetes
@@ -68,25 +81,25 @@ spec:
 
     k8sServicePort: 7445
 
-    l2announcements:
-      enabled: false
-
     LoadBalancer:
       algorithm: meglev
       mode: dsr
+      serviceTopology: true
 
     localRedirectPolicies:
       enabled: true
 
     operator:
-      replicas: 2
       dashboards:
         enabled: true
-      rollOutPods: true
       prometheus:
         enabled: true
         serviceMonitor:
           enabled: true
+      rollOutPods: true
+
+    pmtuDiscovery:
+      enabled: true
 
     prometheus:
       enabled: true

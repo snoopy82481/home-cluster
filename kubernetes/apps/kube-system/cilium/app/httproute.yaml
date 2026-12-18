@@ -1,0 +1,22 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/httproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: hubble-ui
+  annotations:
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/name: Hubble UI
+    gethomepage.dev/group: Networking
+    gethomepage.dev/description: Network Observability with Hubble
+    gethomepage.dev/icon: cilium
+spec:
+  hostnames:
+    - hubble.idahobealefamily.com
+  parentRefs:
+    - name: envoy-internal
+      namespace: networking
+  rules:
+    - backendRefs:
+        - name: hubble-ui
+          port: 80
