@@ -1,0 +1,116 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: home-assistant-mcp
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.4.0
+  interval: 1h
+  values:
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+
+    controllers:
+      home-assistant-mcp:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/homeassistant-ai/ha-mcp
+              tag: 9.5.0@sha256:ac52bdc92f4b4c88f5aff85f5e1660860823d3486147f82b6726ea9b9d06cbe6
+            command: ["ha-mcp-web"]
+
+            env:
+              FASTMCP_CHECK_FOR_UPDATES: "off"
+              HA_MCP_CONFIG_DIR: /config
+              HA_MCP_DISABLE_UPDATE_CHECK: true
+              HOMEASSISTANT_URL: http://home-assistant.selfhosted.svc.cluster.local:8123
+              MCP_HEALTHZ: true
+              MCP_HOST: 0.0.0.0
+              MCP_PORT: &port 80
+              TZ: America/Boise
+
+            envFrom:
+              - secretRef:
+                  name: "{{ .Release.Name }}-secret"
+
+            probes:
+              liveness:
+                enabled: true
+                spec:
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: *port
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+              readOnlyRootFilesystem: true
+
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 512Mi
+
+    externalSecrets:
+      home-assistant-mcp:
+        data:
+          - remoteRef:
+              key: HASS_MCP_TOKEN
+            secretKey: HOMEASSISTANT_TOKEN
+        secretStoreRef:
+          kind: ClusterSecretStore
+          name: doppler
+        target:
+          creationPolicy: Owner
+          name: home-assistant-mcp-secret
+
+    persistence:
+      config:
+        type: emptyDir
+        sizeLimit: 1Gi
+
+    route:
+      app:
+        hostnames:
+          - "{{ .Release.Name }}.idahobealefamily.com"
+          - hass-mcp.idahobealefamily.com
+        parentRefs:
+          - name: envoy-internal
+            namespace: networking
+
+    service:
+      app:
+        ports:
+          http:
+            port: *port
