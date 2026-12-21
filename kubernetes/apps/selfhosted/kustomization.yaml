@@ -13,6 +13,7 @@ resources:
   - ./home-assistant/ks.yaml
   - ./homepage/ks.yaml
   - ./it-tools/ks.yaml
+  - ./matter-server/ks.yaml
   - ./mealie/ks.yaml
   - ./namespace.yaml
   - ./searxng/ks.yaml
