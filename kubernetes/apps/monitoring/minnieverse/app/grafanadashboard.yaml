@@ -47,5 +47,49 @@ spec:
         {"id":11,"title":"Collector age","type":"timeseries","description":"","datasource":{"type":"prometheus","uid":"VictoriaMetrics"},"gridPos":{"x":0,"y":40,"w":12,"h":8},"fieldConfig":{"defaults":{"unit":"s","min":0,"color":{"mode":"palette-classic"}},"overrides":[]},"options":{"tooltip":{"mode":"multi"},"legend":{"displayMode":"table","calcs":["lastNotNull","max"]}},"targets":[{"refId":"A","expr":"time() - minnieverse_sample_timestamp_seconds{site=\"minnieverse\"}","legendFormat":"sample","datasource":{"type":"prometheus","uid":"VictoriaMetrics"}},{"refId":"B","expr":"time() - minnieverse_quality_timestamp_seconds{site=\"minnieverse\"}","legendFormat":"quality","datasource":{"type":"prometheus","uid":"VictoriaMetrics"}}]},
         {"id":12,"title":"Sensor and probe availability","type":"timeseries","description":"","datasource":{"type":"prometheus","uid":"VictoriaMetrics"},"gridPos":{"x":12,"y":40,"w":12,"h":8},"fieldConfig":{"defaults":{"unit":"short","min":0,"color":{"mode":"palette-classic"}},"overrides":[]},"options":{"tooltip":{"mode":"multi"},"legend":{"displayMode":"table","calcs":["lastNotNull","max"]}},"targets":[{"refId":"A","expr":"minnieverse_firmware_read_success{site=\"minnieverse\"}","legendFormat":"firmware","datasource":{"type":"prometheus","uid":"VictoriaMetrics"}},{"refId":"B","expr":"minnieverse_nvme_read_success{site=\"minnieverse\"}","legendFormat":"nvme","datasource":{"type":"prometheus","uid":"VictoriaMetrics"}},{"refId":"C","expr":"minnieverse_cpu_read_success{site=\"minnieverse\"}","legendFormat":"cpu","datasource":{"type":"prometheus","uid":"VictoriaMetrics"}},{"refId":"D","expr":"minnieverse_input_voltage_read_success{site=\"minnieverse\"}","legendFormat":"input_voltage","datasource":{"type":"prometheus","uid":"VictoriaMetrics"}},{"refId":"F","expr":"minnieverse_probe_read_success{site=\"minnieverse\"}","legendFormat":"Probe {{target}}","datasource":{"type":"prometheus","uid":"VictoriaMetrics"}}]}
       ],
-      "tags": ["minnieverse"]
+      "tags": ["minnieverse","health"]
+    }
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: minnieverse-updates
+spec:
+  allowCrossNamespaceImport: true
+  folder: minnieverse
+  instanceSelector:
+    matchLabels:
+      dashboards: grafana
+  datasources:
+    - datasourceName: prometheus
+      inputName: DS_PROMETHEUS
+  json: |-
+    {
+      "__inputs": [{"description":"","label":"Prometheus","name":"DS_PROMETHEUS","pluginId":"prometheus","pluginName":"Prometheus","type":"datasource"}],
+      "__requires": [{"id":"grafana","name":"Grafana","type":"grafana","version":"13.1.0"},{"id":"prometheus","name":"Prometheus","type":"datasource","version":"1.0.0"},{"id":"stat","name":"Stat","type":"panel","version":""}],
+      "annotations": {"list":[{"builtIn":1,"datasource":{"type":"grafana","uid":"-- Grafana --"},"enable":true,"hide":true,"iconColor":"rgba(0, 211, 255, 1)","name":"Annotations & Alerts","type":"dashboard"}]},
+      "description": "Minnieverse package updates, firmware, reboot status and inventory checks.",
+      "editable": true,
+      "fiscalYearStartMonth": 0,
+      "graphTooltip": 1,
+      "id": null,
+      "liveNow": false,
+      "panels": [
+        {"datasource":{"type":"prometheus","uid":"${DS_PROMETHEUS}"},"fieldConfig":{"defaults":{"noValue":"Unknown","thresholds":{"mode":"absolute","steps":[{"color":"green","value":null},{"color":"orange","value":1}]},"unit":"none"},"overrides":[]},"gridPos":{"h":6,"w":8,"x":0,"y":0},"id":1,"targets":[{"expr":"minnieverse_apt_updates_available{site=\"minnieverse\"}","instant":true,"legendFormat":"APT pending","range":false,"refId":"A"}],"title":"APT pending","type":"stat"},
+        {"datasource":{"type":"prometheus","uid":"${DS_PROMETHEUS}"},"fieldConfig":{"defaults":{"noValue":"Unknown","thresholds":{"mode":"absolute","steps":[{"color":"green","value":null},{"color":"orange","value":1}]},"unit":"none"},"overrides":[]},"gridPos":{"h":6,"w":8,"x":8,"y":0},"id":2,"targets":[{"expr":"minnieverse_apt_security_updates{site=\"minnieverse\"}","instant":true,"legendFormat":"Security suite","range":false,"refId":"A"}],"title":"Security suite","type":"stat"},
+        {"datasource":{"type":"prometheus","uid":"${DS_PROMETHEUS}"},"fieldConfig":{"defaults":{"noValue":"Unknown","thresholds":{"mode":"absolute","steps":[{"color":"green","value":null},{"color":"orange","value":1}]},"unit":"none"},"overrides":[]},"gridPos":{"h":6,"w":8,"x":16,"y":0},"id":3,"targets":[{"expr":"minnieverse_brew_updates_available{site=\"minnieverse\"}","instant":true,"legendFormat":"Homebrew pending","range":false,"refId":"A"}],"title":"Homebrew pending","type":"stat"},
+        {"datasource":{"type":"prometheus","uid":"${DS_PROMETHEUS}"},"fieldConfig":{"defaults":{"noValue":"Unknown","thresholds":{"mode":"absolute","steps":[{"color":"green","value":null},{"color":"orange","value":1}]},"unit":"none"},"overrides":[]},"gridPos":{"h":6,"w":8,"x":0,"y":6},"id":4,"targets":[{"expr":"minnieverse_reboot_required{site=\"minnieverse\"}","instant":true,"legendFormat":"Reboot marker","range":false,"refId":"A"}],"title":"Reboot marker","type":"stat"},
+        {"datasource":{"type":"prometheus","uid":"${DS_PROMETHEUS}"},"fieldConfig":{"defaults":{"noValue":"Unknown","thresholds":{"mode":"absolute","steps":[{"color":"green","value":null},{"color":"orange","value":1}]},"unit":"none"},"overrides":[]},"gridPos":{"h":6,"w":8,"x":8,"y":6},"id":5,"targets":[{"expr":"minnieverse_eeprom_update_available{site=\"minnieverse\"}","instant":true,"legendFormat":"EEPROM available","range":false,"refId":"A"}],"title":"EEPROM available","type":"stat"},
+        {"datasource":{"type":"prometheus","uid":"${DS_PROMETHEUS}"},"fieldConfig":{"defaults":{"noValue":"Unknown","thresholds":{"mode":"absolute","steps":[{"color":"green","value":null},{"color":"orange","value":108000}]},"unit":"s"},"overrides":[]},"gridPos":{"h":6,"w":8,"x":16,"y":6},"id":6,"targets":[{"expr":"time() - minnieverse_update_check_timestamp_seconds{site=\"minnieverse\"}","instant":true,"legendFormat":"Last complete check","range":false,"refId":"A"}],"title":"Last complete check","type":"stat"},
+        {"datasource":{"type":"prometheus","uid":"${DS_PROMETHEUS}"},"fieldConfig":{"defaults":{"noValue":"Unknown","thresholds":{"mode":"absolute","steps":[{"color":"red","value":null},{"color":"green","value":1}]},"unit":"none"},"overrides":[]},"gridPos":{"h":6,"w":24,"x":0,"y":12},"id":7,"targets":[{"expr":"minnieverse_update_check_success{site=\"minnieverse\"}","instant":true,"legendFormat":"{{source}}","range":false,"refId":"A"}],"title":"Check status · 1 = OK","type":"stat"}
+      ],
+      "refresh": "5m",
+      "schemaVersion": 39,
+      "tags": ["minnieverse","updates"],
+      "templating": {"list":[]},
+      "time": {"from":"now-6h","to":"now"},
+      "timezone": "browser",
+      "title": "Minnieverse • Software updates",
+      "uid": "minnieverse-updates"
     }

@@ -182,3 +182,59 @@ spec:
             summary: Minnieverse • High public round-trip times
             description: Both external targets average over 150 ms. Compare gateway latency and link load.
           for: 5m
+
+    - name: minnieverse.updates
+      rules:
+        - alert: MinnieverseSecurityUpdates
+          expr: minnieverse_apt_security_updates{site="minnieverse"} > 0
+          labels:
+            severity: warning
+            site: minnieverse
+          annotations:
+            summary: Minnieverse • APT security updates pending
+          for: 30m
+
+        - alert: MinnieverseRebootRequested
+          expr: minnieverse_reboot_required{site="minnieverse"} == 1
+          labels:
+            severity: warning
+            site: minnieverse
+          annotations:
+            summary: Minnieverse • Reboot marker present
+          for: 30m
+
+        - alert: MinnieverseBootloaderUpdate
+          expr: minnieverse_eeprom_update_available{site="minnieverse"} == 1
+          labels:
+            severity: warning
+            site: minnieverse
+          annotations:
+            summary: Minnieverse • EEPROM update available
+          for: 30m
+
+        - alert: MinnieversePackageUpdates
+          expr: (minnieverse_apt_updates_available{site="minnieverse"} > 0) or (minnieverse_brew_updates_available{site="minnieverse"} > 0)
+          labels:
+            severity: warning
+            site: minnieverse
+          annotations:
+            summary: Minnieverse • Package updates pending for 3 days
+          for: 72h
+
+        - alert: MinnieverseUpdateCheckFailed
+          expr: minnieverse_update_check_success{site="minnieverse"} == 0
+          labels:
+            severity: warning
+            site: minnieverse
+          annotations:
+            summary: Minnieverse • Update check failed for {{ $labels.source }}
+          for: 10m
+
+        - alert: MinnieverseUpdateCheckStale
+          expr: (up{site="minnieverse",job="node-exporter"} == 1) unless on(site) (time() - minnieverse_update_check_attempt_timestamp_seconds{site="minnieverse"} < 108000)
+          labels:
+            severity: warning
+            site: minnieverse
+          annotations:
+            summary: Minnieverse • No update inventory in 30 hours
+          for: 15m
