@@ -27,3 +27,12 @@ spec:
         site: minnieverse
         environment: home
         platform: raspberry-pi
+
+    - targets:
+        - minnieverse.monitoring.svc.cluster.local:8081
+      labels:
+        job: minnieverse-cadvisor
+        instance: minnieverse
+        site: minnieverse
+        environment: home
+        platform: raspberry-pi

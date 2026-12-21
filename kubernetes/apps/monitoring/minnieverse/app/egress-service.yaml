@@ -15,3 +15,6 @@ spec:
     - name: pihole-exporter
       port: 9617
       protocol: TCP
+    - name: cadvisor
+      port: 8081
+      protocol: TCP
