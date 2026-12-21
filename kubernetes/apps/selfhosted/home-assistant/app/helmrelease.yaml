@@ -106,6 +106,10 @@ spec:
         annotations:
           gatus.home-operations.com/endpoint: |-
             conditions: ["[STATUS] == 200"]
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/group: Selfhosted
+          gethomepage.dev/icon: home-assistant
+          gethomepage.dev/name: "Home Assistant"
         hostnames:
           - "{{ .Release.Name }}.idahobealefamily.com"
           - hass.idahobealefamily.com
