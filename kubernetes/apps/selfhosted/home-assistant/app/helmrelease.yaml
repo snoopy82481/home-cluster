@@ -106,6 +106,7 @@ spec:
         annotations:
           gatus.home-operations.com/endpoint: |-
             conditions: ["[STATUS] == 200"]
+          gethomepage.dev/description: "Home Assistant is the open smart home platform that runs on your own hardware and works with thousands of devices and brands."
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Selfhosted
           gethomepage.dev/icon: home-assistant
