@@ -1,0 +1,77 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: miru
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      ref:
+        tag: "2.10.0"
+      url: oci://ghcr.io/hononeko/charts/miru
+  interval: 1h
+  values:
+    auth:
+      mode: local
+
+    existingSecret: miru-secret
+
+    httpRoute:
+      enabled: true
+      hostnames:
+        - miru.idahobealefamily.com
+      parentRefs:
+        - name: envoy-external
+          namespace: networking
+
+    mediaServers:
+      servers:
+        - key: PLEX
+          type: plex
+          url: https://192-168-50-10.e2e3936f87364a15bcedbaef940b376b.plex.direct:32400
+
+    metrics:
+      enabled: true
+      grafanaOperator:
+        allowCrossNamespaceImport: true
+        enabled: true
+        instanceSelector:
+          matchLabels:
+            dashboards: grafana
+      serviceMonitor:
+        enabled: true
+
+    persistence:
+      dataSourceRef:
+        apiGroup: kopiur.home-operations.com
+        kind: Restore
+        name: miru
+      size: 5Gi
+      storageClassName: ceph-block
+
+    podSecurityContext:
+      fsGroup: 1000
+      runAsGroup: 1000
+      runAsUser: 1000
+
+    resources:
+      limits:
+        cpu: null
+        memory: 512Mi
+      requests:
+        cpu: 10m
+
+    server:
+      trustProxyHeaders: true
+
+    updateCheck:
+      enabled: false
+
+    workload:
+      annotations:
+        reloader.stakater.com/auto: "true"
+      kind: StatefulSet
+      statefulSet:
+        podManagementPolicy: Parallel

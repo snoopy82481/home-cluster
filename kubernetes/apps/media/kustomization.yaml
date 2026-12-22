@@ -10,6 +10,7 @@ components:
 
 resources:
   - ./flaresolverr/ks.yaml
+  - ./miru/ks.yaml
   - ./namespace.yaml
   - ./prowlarr/ks.yaml
   - ./radarr/ks.yaml
