@@ -112,7 +112,8 @@
     "tailscale-operator",
     "tautulli",
     "tuppr",
-    "victoria-metrics-stack"
+    "victoria-metrics-stack",
+    "Miru"
   ],
   "files.associations": {
     "**/*.json5": "json5"
