@@ -6,8 +6,7 @@ description: Add a Kubernetes application by gathering its deployment requiremen
 # Add a New Application
 
 This skill is the source of truth for the app-creation workflow and repository conventions below.
-Ask about the app's needs, then write the required manifests directly. Do not render or depend on
-`kubernetes/templates/`, MiniJinja, or `just kube create-app`.
+Ask about the app's needs, then write the required manifests directly.
 
 Read `.agents/instructions/sorting_instructions.md` before writing manifests. Verify changing facts
 such as chart versions, image tags, and supported chart values against the current repository and
@@ -55,11 +54,12 @@ silently leave an unresolved choice as a placeholder in a deployment manifest.
 
 Useful examples to inspect when relevant:
 
-- `kubernetes/apps/networking/echo-server/`: minimal web app and route.
-- `kubernetes/apps/media/recyclarr/`: config file mounts and kopiur persistence.
-- `kubernetes/apps/web-tools/it-tools/`: a long-running service with a route, network policy, and
-  configMap mounts.
-- `kubernetes/components/kopiur/backup/`: actual PVC and backup substitutions.
+| Reference app                          | Shows                                                                      |
+| -------------------------------------- | -------------------------------------------------------------------------- |
+| `kubernetes/apps/network/echo-server`  | Minimal stateless app + route                                              |
+| `kubernetes/apps/media/recyclarr`      | Secrets, config file via configMapGenerator, kopiur-backed persistence     |
+| `kubernetes/apps/selfhosted/searxng`   | Custom probes, CiliumNetworkPolicy, valkey dependency                      |
+| `kubernetes/apps/selfhosted/it-tools/` | a long-running service with a route, network policy, and configMap mounts. |
 
 Inspect only the non-secret manifests needed for the task.
 
@@ -93,9 +93,8 @@ kubernetes/apps/<namespace>/<app>/
 ├── ks.yaml
 └── app/
     ├── kustomization.yaml
-    ├── ocirepository.yaml
     ├── helmrelease.yaml
-    ├── externalsecret.yaml     # only if secrets are used
+    ├── externalsecret.yaml     # only if secrets are used and not using app-template
     └── resources/              # complex configuration files or additional manifests
 ```
 
@@ -105,39 +104,95 @@ endpoint use that over any other schema.
 
 ### Flux Kustomization: ks.yaml
 
-Use `kustomize.toolkit.fluxcd.io/v1`, kind `Kustomization`, and the app name as `metadata.name`.
-Set:
-
-- `spec.interval: 1h`
-- `spec.path: ./kubernetes/apps/<namespace>/<app>/app`
-- `spec.prune: true`
-- `spec.sourceRef`: kind `GitRepository`, name `flux-system`, namespace `flux-system`
-- `spec.targetNamespace`: the selected namespace
+```yaml
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: <app>
+spec:
+  interval: 1h
+  path: ./kubernetes/apps/<namespace>/<app>/app
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: <app>
+  targetNamespace: <namespace>
+```
 
 Leave `wait`, `commonMetadata`, and `timeout` unset for an ordinary leaf app. Add actual
 dependencies to `spec.dependsOn`. If another Kustomization depends on this app, establish readiness
 with targeted `healthChecks` or `healthCheckExprs`, or use `wait: true` when no targeted checks are
 defined. Do not combine `wait: true` with targeted checks. Merely depending on another app does not
-require `wait: true` here.
+require `wait: true` here. If the app has an NFS persistent volume add `spec.components: [../../../../components/zeroscaler]`
 
-For kopiur-backed storage, add `spec.components: [../../../../components/kopiur/backup]` and
+#### Kopiur-backed storage
+
+For kopiur-backed storage, add `spec.components: [../../../../components/kopiur/statefulset]` and
 `spec.postBuild.substitute.APP` set to the app name. Read the component for current substitutions
 before adding overrides:
-
-- The PVC is named `${APP}`. There is no `KOPIUR_CLAIM` override.
-- Use `KOPIUR_CAPACITY` for the selected capacity, or inherit the component default when
-  appropriate.
-- Use `KOPIUR_PUID` and `KOPIUR_PGID` when backup mover ownership must differ from the defaults.
-  Match the app's data ownership.
 
 For another storage design, create or reference the agreed storage without adding the kopiur
 component automatically. Add `postBuild.substituteFrom` only for ConfigMaps or Secrets whose
 variables the manifests use. Omit unused `components` and `postBuild` blocks.
 
+#### Postgresql
+
+Verify which version of CNPG is needed based on what is available here `kubernetes/apps/database/cloudnative-pg/catalog/clusterimagecatalog.yaml`
+
+Include the following prior to the app deployment Kustomization:
+
+```yaml
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: <app>-database
+spec:
+  components:
+    - ../../../../components/cnpg
+    - ../../../../components/cnpg/initdb
+    - ../../../../components/cnpg/vchord # If vchord extention is used.
+  dependsOn:
+    - name: cloudnative-pg-catalog
+      namespace: database
+    - name: cloudnative-pg-plugin
+      namespace: database
+  healthChecks:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: <app>-postgres
+      namespace: <namespace>
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      name: <app>
+      namespace: <namespace>
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      current: has(status.applied) && status.applied
+  interval: 1h
+  path: ./kubernetes/apps/<namespace>/<app>/database
+  postBuild:
+    substitute:
+      APP: <app>
+      CNPG_MAJOR: "<major-version>"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: <app>
+  targetNamespace: <namespace>
+```
+
 ### App Kustomization: app/kustomization.yaml
 
 Use `kustomize.config.k8s.io/v1beta1`, kind `Kustomization`. Register `./helmrelease.yaml`,
-`./ocirepository.yaml`, and any additional resources actually created or already present. Do not
+and any additional resources actually created or already present. Do not
 reference files that do not exist.
 
 ```yaml
@@ -146,34 +201,53 @@ reference files that do not exist.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  - ./externalsecret.yaml # only if secrets and not App-Template
   - ./helmrelease.yaml
-  - ./ocirepository.yaml
 ```
 
-### OCIRepository: app/ocirepository.yaml
+If the app mounts config files, put them in `resources/` and append:
 
-Use `source.toolkit.fluxcd.io/v1`, kind `OCIRepository`, with the app name as `metadata.name`. Set
-`spec.interval: 5m` and `spec.layerSelector` to media type
-`application/vnd.cncf.helm.chart.content.v1.tar+gzip`, operation `copy`.
-
-For app-template, use `spec.url: oci://ghcr.io/bjw-s-labs/helm/app-template`. Read `spec.ref.tag`
-from a current app-template OCIRepository in the repository, filtering by that exact URL rather than
-taking a version from an unrelated chart. For an upstream chart, verify its OCI URL and version
-against upstream documentation. If it requires a different source type, use the supported Flux
-source/chart wiring instead of inventing an OCI URL. Quote version strings.
+```yaml
+configMapGenerator:
+  - name: <app>-configmap
+    files:
+      - config.yaml=./resources/config.yaml
+generatorOptions:
+  disableNameSuffixHash: true
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+```
 
 ### HelmRelease: app/helmrelease.yaml
 
-Use `helm.toolkit.fluxcd.io/v2`, kind `HelmRelease`, with the app name as `metadata.name`. For an
-OCI source, set `spec.chartRef.kind: OCIRepository` and `spec.chartRef.name` to the matching
-resource name. Use `spec.interval: 1h`.
+Use `helm.toolkit.fluxcd.io/v2`, kind `HelmRelease`, with the app name as `metadata.name`.
+Utilize the inline OCI repository like this:
+
+```yaml
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: <app>
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://<chart repository>
+      ref:
+        tag: <version>
+  interval: 1h
+  values:
+    # chart specific values
+```
 
 App-template wraps the bjw-s Common Library. Its supported keys, including `controllers`,
 `configMaps`, `externalSecrets`, `networkPolicies` and `persistence`, go directly under
 `spec.values`, without an extra `common` or `app-template` level. Verify the selected chart
 version's schema and values against the upstream references:
 
-- [App-template and Common Library](https://bjw-s-labs.github.io/helm-charts/docs/app-template/)
+- [App-template and Common Library](https://bjw-s-labs.github.io/helm-charts/docs/app-template/reference/)
 - [ConfigMaps](https://bjw-s-labs.github.io/helm-charts/docs/app-template/reference/configmaps/)
 - [ExternalSecrets](https://bjw-s-labs.github.io/helm-charts/docs/app-template/reference/externalsecrets/)
 - [NetworkPolicies](https://bjw-s-labs.github.io/helm-charts/docs/app-template/reference/networkpolicies/)
@@ -183,7 +257,7 @@ For app-template, construct `spec.values` from the selected requirements:
 - Use an app-named controller and an `app` container. Set the controller type and schedule as
   required by the workload. Add `reloader.stakater.com/auto: "true"` to controller annotations for
   Secret/config reloads.
-- Set `containers.app.image.repository` and a verified, quoted `tag`. Plain tags are acceptable;
+- Set `containers.app.image.repository` and a verified `tag`. Plain tags are acceptable;
   Renovate manages digest pinning and updates. Add only environment variables the image supports; do
   not assume it recognizes `PORT` or needs `TZ`.
 - Set `defaultPodOptions.securityContext` for the image's verified UID/GID, with non-root execution
@@ -195,14 +269,9 @@ For app-template, construct `spec.values` from the selected requirements:
 - Choose probes the workload supports. There is no universal `/ping` endpoint. A worker or scheduled
   job may not need a network probe. Set resource requests/limits appropriate to documented
   requirements or a comparable workload; identify initial sizing assumptions.
-- When networking is needed, use `service.app.controller` set to the app-named controller and define
-  the actual ports/protocols. Omit the Service for a workload that does not listen for connections.
 - When an HTTP route is requested, use `route.app.hostnames` and `route.app.parentRefs` with the
   selected `envoy-internal` or `envoy-external` gateway in namespace `networking`. Keep
   route/service references aligned and verify the rendered backend. Omit routes otherwise.
-- For kopiur, set a persistence item's `existingClaim` to the app name and `globalMounts` to the
-  actual data paths. For existing claims, NFS, or other agreed storage, use the matching chart
-  values. Stateless apps must not reference a PVC.
 
 For an upstream chart, use its documented values and source configuration. Do not apply app-template
 values or sorting overrides to a different chart. Explicitly wire any separately provisioned PVC
@@ -258,15 +327,13 @@ For a new namespace, write `namespace.yaml` with `apiVersion: v1`, kind `Namespa
 `metadata.name: _`, and annotation `kustomize.toolkit.fluxcd.io/prune: disabled`.
 
 Write its `kustomization.yaml` with `apiVersion: kustomize.config.k8s.io/v1beta1`, kind
-`Kustomization`, `namespace` set to the selected name, component `../../components/common`, and
-resource `./namespace.yaml`. Include `../../components/kopiur/secret` only when needed for kopiur.
-For an existing namespace's first kopiur-backed app, add that component if absent without editing
-its secret contents.
+`Kustomization`, `namespace` set to the selected name, component `../../components/alerts`, and
+resource `./namespace.yaml`.
 
-Register `./<app>/ks.yaml` once in the namespace kustomization's resources, in alphabetical
-position. Preserve unrelated entries. Check current namespace discovery under
-`kubernetes/flux/cluster/` before registering a namespace elsewhere; do not invent a root
-kustomization when the current setup uses directory discovery.
+Register `./<app>/ks.yaml` once in the namespace kustomization's resources, in Assending Order
+with directory's first followed by the individual files. Preserve unrelated entries. Check
+current namespace discovery under `kubernetes/flux/cluster/` before registering a namespace
+elsewhere; do not invent a root kustomization when the current setup uses directory discovery.
 
 Apply the repository's sorting conventions to authored manifests. Do not sort arbitrary
 configuration embedded inside strings.
