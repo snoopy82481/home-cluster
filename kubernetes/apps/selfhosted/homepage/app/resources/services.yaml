@@ -102,6 +102,20 @@
           key: "{{HOMEPAGE_VAR_TAUTULLI_API_KEY}}"
           enableNowPlaying: true
 
+    - Miru:
+        href: https://miru.idahobealefamily.com
+        icon: mdi-television-play
+        description: Plex Monitoring
+        app: miru
+        namespace: media
+        widget:
+          type: tautulli
+          url: http://miru.media.svc.cluster.local.:8080/tautulli/stephen
+          key: "{{HOMEPAGE_VAR_MIRU_API_KEY}}"
+          enableUser: true
+          showEpisodeNumber: true
+          expandOneStreamToTwoRows: true
+
 - Downloads:
     - Sabnzbd:
         href: https://sabnzbd.idahobealefamily.com

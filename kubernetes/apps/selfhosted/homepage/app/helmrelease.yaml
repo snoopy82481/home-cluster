@@ -80,6 +80,9 @@ spec:
               key: TAUTULLI_API_KEY
             secretKey: TAUTULLI_API_KEY
           - remoteRef:
+              key: MIRU_API_KEY
+            secretKey: MIRU_API_KEY
+          - remoteRef:
               key: TRUENAS_AUDIT_API_KEY
             secretKey: TRUENAS_AUDIT_API_KEY
         dataFrom:
@@ -118,6 +121,7 @@ spec:
               HOMEPAGE_VAR_LATITUDE: "{{ .LATITUDE }}"
               HOMEPAGE_VAR_LONGITUDE: "{{ .LONGITUDE }}"
               HOMEPAGE_VAR_MEALIE_API_TOKEN: "{{ .MEALIE_API_KEY }}"
+              HOMEPAGE_VAR_MIRU_API_TOKEN: "{{ .MIRU_API_KEY }}"
               HOMEPAGE_VAR_OMADA_ADMIN_PASSWORD: "{{ .ADMIN_PASSWORD }}"
               HOMEPAGE_VAR_OMADA_ADMIN_USER: "{{ .ADMIN_USER }}"
               HOMEPAGE_VAR_PFSENSE_API_KEY: "{{ .PFSENSE_API_KEY }}"
