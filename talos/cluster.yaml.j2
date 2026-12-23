@@ -64,6 +64,7 @@ kind: ResolverConfig
 hostDNS:
   enabled: true
   forwardKubeDNSToHost: true
+  logLevel: info
   resolveMemberNames: true
 searchDomains:
   domains: []
@@ -81,7 +82,7 @@ clusterSecret: {{ cluster.secret }}
 apiVersion: v1alpha1
 kind: UnattendedInstallConfig
 installer:
-  image: factory.talos.dev/metal-installer/{{ schematic }}:v1.14.9
+  image: factory.talos.dev/metal-installer/{{ schematic }}:v1.15.0
 provisioning:
   diskSelector:
 {% if "kmaster" in node %}
@@ -116,14 +117,19 @@ interval: 168h0m0s
 apiVersion: v1alpha1
 kind: FilesystemScrubConfig
 interval: 168h0m0s
+{% if "k8s" in node %}
+---
+apiVersion: v1alpha1
+kind: DiskSMARTConfig
+interval: 30m0s
+{% endif %}
 ---
 apiVersion: v1alpha1
 kind: KmsgLogConfig
 name: talos-logs-relay
 url: tcp://127.0.0.1:6050/
-#! Uncomment after upgrade to Talos v1.15.0
-# extraTags:
-#   node: {{ node }}
+extraTags:
+  node: {{ node }}
 ---
 apiVersion: v1alpha1
 kind: KernelModuleConfig
@@ -189,7 +195,7 @@ contents: |
   [ NFSMount_Global_Options ]
   nfsvers=4.2
   hard=True
-  nconnect=8
+  nconnect=16
   noatime=True
   rsize=1048576
   wsize=1048576
@@ -238,6 +244,7 @@ serviceSubnets:
 apiVersion: v1alpha1
 kind: KubePrismConfig
 port: 7445
+readinessCheck: true
 ---
 apiVersion: v1alpha1
 kind: KubeClusterConfig
