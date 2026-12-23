@@ -5,15 +5,20 @@ machine:
   ca:
     crt: {{ certs.os.crt }}
     key: {{ certs.os.key }}
-cluster:
-  etcd:
-    advertisedSubnets:
-      - 192.168.20.0/24
-    ca:
-      crt: {{ certs.etcd.crt }}
-      key: {{ certs.etcd.key }}
-    extraArgs:
-      listen-metrics-urls: http://0.0.0.0:2381
+---
+# The secrets bundle holds certificates and keys base64-encoded; !!binary decodes them to the PEM these documents expect
+apiVersion: v1alpha1
+kind: EtcdCAConfig
+issuingCA:
+  cert: !!binary {{ certs.etcd.crt }}
+  key: !!binary {{ certs.etcd.key }}
+---
+apiVersion: v1alpha1
+kind: EtcdMemberConfig
+advertisedSubnets:
+  - 192.168.20.0/24
+extraArgs:
+  listen-metrics-urls: http://0.0.0.0:2381
 ---
 apiVersion: v1alpha1
 kind: KubeAPIServerCAConfig
