@@ -1,0 +1,156 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kritika
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/home-operations/charts/kritika
+      ref:
+        tag: 0.0.136
+  interval: 1h
+  values:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                - key: kubernetes.io/hostname
+                  operator: In
+                  values: [k8s-0, k8s-1, k8s-2]
+
+    config:
+      apps:
+        github:
+          accounts: [snoopy82481]
+          clientId: { env: KRITIKA_GITHUB_CLIENT_ID }
+          privateKey: { env: KRITIKA_GITHUB_PRIVATE_KEY }
+          webhookSecret: { env: KRITIKA_GITHUB_WEBHOOK_SECRET }
+
+      auth:
+        admin:
+          password: { env: KRITIKA_AUTH_ADMIN_PASSWORD }
+
+      confidence:
+        model: openrouter/~anthropic/claude-sonnet-latest
+
+      egress:
+        allow: ["*"]
+        deny: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, "*.internal"]
+
+      embedding:
+        dims: 1024
+        documentPrompt: "Represent the document for retrieval: "
+        model: openrouter/voyageai/voyage-code-4
+        queryPrompt: "Represent the query for retrieving supporting documents: "
+        similarFloor: 0.3
+
+      providers:
+        chatgpt: { type: chatgpt }
+        openrouter: { apiKey: { env: KRITIKA_OPENROUTER_API_KEY }, type: openrouter }
+
+      review:
+        approve: true
+        fallback: openrouter/~openai/gpt-sol-latest
+        model: chatgpt/~sol-latest
+
+      trigger:
+        exclude:
+          - { expr: pr.fork, name: forks }
+          - { expr: 'pr.headRef.startsWith("release-please--")', name: release-please }
+
+      webUrl: https://{{ .Release.Name }}.idahobealefamily.com
+
+    database:
+      app:
+        existingSecret: kritika-postgres-runtime
+      owner:
+        existingSecret: kritika-postgres-app
+
+    deploymentAnnotations:
+      secret.reloader.stakater.com/auto: "true"
+
+    envFrom:
+      - secretRef:
+          name: kritika-secret
+
+    gatewayCache:
+      enabled: true
+      storage:
+        bucket: kritika-cache
+        endpoint: http://rook-ceph-rgw-ceph-objectstore.rook-ceph.svc
+        existingSecret: kritika-cache
+        region: us-east-1
+        type: s3
+
+    httpRoute:
+      annotations:
+        gatus.home-operations.com/endpoint: |-
+          conditions: ["[STATUS] == 200"]
+          path: /api/v1/meta
+      enabled: true
+      hostnames:
+        - "{{ .Release.Name }}.idahobealefamily.com"
+      parentRefs:
+        - name: envoy-external
+          namespace: networking
+
+    monitoring:
+      dashboards:
+        enabled: true
+        grafanaOperator:
+          enabled: true
+          matchLabels:
+            dashboards: grafana
+
+      prometheusRule:
+        enabled: true
+
+      serviceMonitor:
+        enabled: true
+
+    networkPolicy:
+      extraEgress:
+        # RGW's Service sends port 80 to 8080 on its pods, and policies match the pod's port
+        - ports:
+            - port: 8080
+          to:
+            - namespaceSelector:
+                matchLabels:
+                  kubernetes.io/metadata.name: rook-ceph
+              podSelector:
+                matchLabels:
+                  rook_object_store: ceph-objectstore
+      postgres:
+        podSelector:
+          cnpg.io/cluster: kritika-postgres
+
+    replicas: 2
+
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+
+    runner:
+      podTemplate:
+        spec:
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                  - matchExpressions:
+                      - key: kubernetes.io/hostname
+                        operator: In
+                        values: [k8s-0, k8s-1, k8s-2]
+
+          resources:
+            limits:
+              memory: 2Gi
+            requests:
+              cpu: 10m
+              memory: 512Mi
+          runtimeClassName: gvisor
