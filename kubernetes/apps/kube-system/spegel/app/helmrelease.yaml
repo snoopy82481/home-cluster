@@ -15,9 +15,9 @@ spec:
   values:
     service:
       registry:
-        hostPort: 29999
+        nodePort: 30020
     serviceMonitor:
       enabled: true
     spegel:
-      containerdSock: /run/containerd/containerd.sock
+      containerdMirrorAdd: false
       containerdRegistryConfigPath: /etc/cri/conf.d/hosts

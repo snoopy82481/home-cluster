@@ -247,6 +247,20 @@ port: 7445
 readinessCheck: true
 ---
 apiVersion: v1alpha1
+kind: RegistryMirrorConfig
+name: "*"
+endpoints:
+  - url: http://127.0.0.1:30020
+---
+apiVersion: v1alpha1
+kind: RegistryMirrorConfig
+name: truenas.internal:5000
+endpoints:
+  - url: http://127.0.0.1:30020
+  - url: http://truenas.internal:5000
+skipFallback: true
+---
+apiVersion: v1alpha1
 kind: KubeClusterConfig
 clusterName: main
 endpoint: https://k8s.internal:6443
