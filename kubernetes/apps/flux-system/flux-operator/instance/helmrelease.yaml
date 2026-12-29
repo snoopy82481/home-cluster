@@ -63,6 +63,7 @@ spec:
                             target:
                               group: helm.toolkit.fluxcd.io
                               kind: HelmRelease
+                              labelSelector: helm-upgrade-policy.home.arpa/no-rollback!=true
                         retryInterval: 2m
                     target:
                       group: kustomize.toolkit.fluxcd.io
