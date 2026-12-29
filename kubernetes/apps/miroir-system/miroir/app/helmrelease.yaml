@@ -4,8 +4,6 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: miroir
-  labels:
-    helm-upgrade-policy.home.arpa/no-rollback: "true"
 spec:
   chart:
     kind: OCIRepository
@@ -14,12 +12,6 @@ spec:
       ref:
         tag: 0.12.16
   interval: 1h
-  install:
-    crds: CreateReplace
-  upgrade:
-    crds: CreateReplace
-    strategy:
-      name: RetryOnFailure
   values:
     autoEvictAfter: 1h
     drbd:
