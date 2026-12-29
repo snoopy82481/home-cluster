@@ -182,6 +182,8 @@ spec:
                 kind: Restore
                 name: "{{ .Release.Name }}"
 
+        strategy: Recreate
+
     externalSecrets:
       gluetun-secret:
         enabled: true

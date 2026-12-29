@@ -97,6 +97,8 @@ spec:
                 kind: Restore
                 name: "{{ .Release.Name }}"
 
+        strategy: Recreate
+
     externalSecrets:
       sabnzbd:
         enabled: true

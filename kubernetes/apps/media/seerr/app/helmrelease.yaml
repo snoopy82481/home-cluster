@@ -89,6 +89,8 @@ spec:
               globalMounts:
                 - path: /app/config
 
+        strategy: Recreate
+
     persistence:
       tmp:
         type: emptyDir

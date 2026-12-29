@@ -95,6 +95,8 @@ spec:
                 kind: Restore
                 name: "{{ .Release.Name }}"
 
+        strategy: Recreate
+
     externalSecrets:
       qui:
         enabled: true

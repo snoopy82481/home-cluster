@@ -118,6 +118,8 @@ spec:
               globalMounts:
                 - path: /app/data
 
+        strategy: Recreate
+
     persistence:
       tmp:
         type: emptyDir

@@ -90,6 +90,8 @@ spec:
                 kind: Restore
                 name: "{{ .Release.Name }}"
 
+        strategy: Recreate
+
     externalSecrets:
       tautulli:
         enabled: true

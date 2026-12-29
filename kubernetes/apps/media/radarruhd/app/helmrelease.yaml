@@ -98,6 +98,8 @@ spec:
                 kind: Restore
                 name: "{{ .Release.Name }}"
 
+        strategy: Recreate
+
     externalSecrets:
       radarruhd:
         enabled: true
